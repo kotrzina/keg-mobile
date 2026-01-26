@@ -1,8 +1,8 @@
 # Pub Dashboard
 
-A Flutter app for monitoring pub keg scale data from [pub.kotrzina.cz](https://pub.kotrzina.cz).
+A Flutter app for monitoring pub keg scale data.
 
-> **100% Vibecoded** - This entire app was built using AI-assisted development with [Claude Code](https://claude.ai/code).
+> **100% Vibecoded** - This entire app was built using AI-assisted development with Claude Code.
 
 ## Features
 

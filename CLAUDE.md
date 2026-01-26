@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code when working with code in this repository.
 
 ## Build & Development Commands
 
@@ -18,7 +18,7 @@ flutter run -d chrome        # Run on web
 
 ## Architecture
 
-This is a Flutter app displaying pub keg scale data from `https://pub.kotrzina.cz/api/scale/dashboard`.
+This is a Flutter app displaying pub keg scale data from the backend API.
 
 **State Management**: Riverpod with `AutoDisposeAsyncNotifierProvider` for automatic cleanup. The `dashboardProvider` fetches data and auto-refreshes every 15 seconds.
 
@@ -210,7 +210,7 @@ Automated via GitHub Actions (`.github/workflows/deploy.yml`).
 
 ## Backend API Documentation
 
-Base URL: `https://pub.kotrzina.cz`
+Base URL is defined in `lib/services/api_service.dart`.
 
 ### Authentication
 
