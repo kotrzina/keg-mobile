@@ -277,11 +277,7 @@ class _BankCardState extends ConsumerState<BankCard> {
                 ),
               ),
               const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 300),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: _sortedTransactions.map((transaction) {
+              ..._sortedTransactions.map((transaction) {
                       final isPositive = transaction.amount >= 0;
                       final color = isPositive ? greenColor : redColor;
 
@@ -350,10 +346,7 @@ class _BankCardState extends ConsumerState<BankCard> {
                           ],
                         ),
                       );
-                    }).toList(),
-                  ),
-                ),
-              ),
+              }),
             ],
           ],
         ),

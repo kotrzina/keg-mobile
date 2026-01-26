@@ -33,7 +33,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **Dashboard Layout** (in order):
 1. `PubStatusCard` - Open/closed status with icon (no times displayed)
 2. `BeerLevelCard` - Beers remaining with progress bar and active keg selector (no total count shown)
-3. `BankCard` - Bank balance and recent transactions (authenticated users only)
+3. `BankCard` - Bank balance and recent transactions (authenticated users only, all transactions rendered without scrolling)
 4. `WarehouseCard` - Keg inventory with full-width rows per keg size
 
 **BeerLevelCard Progress Bar**:
