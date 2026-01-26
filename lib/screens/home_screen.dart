@@ -107,25 +107,27 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16.0),
             children: [
               PubStatusCard(status: data.pub),
-              const SizedBox(height: 12),
-              BeerLevelCard(scale: data.scale),
               Consumer(
                 builder: (context, ref, _) {
                   final authState = ref.watch(authProvider);
                   if (!authState.isValidated) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: BankCard(
-                      balance: data.bankBalance,
-                      transactions: data.bankTransactions,
-                    ),
+                  return Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      BeerLevelCard(scale: data.scale),
+                      const SizedBox(height: 12),
+                      BankCard(
+                        balance: data.bankBalance,
+                        transactions: data.bankTransactions,
+                      ),
+                      const SizedBox(height: 12),
+                      WarehouseCard(
+                        warehouse: data.warehouse,
+                        totalBeers: data.warehouseBeersLeft,
+                      ),
+                    ],
                   );
                 },
-              ),
-              const SizedBox(height: 12),
-              WarehouseCard(
-                warehouse: data.warehouse,
-                totalBeers: data.warehouseBeersLeft,
               ),
               const SizedBox(height: 24),
             ],
