@@ -1,0 +1,348 @@
+{
+  "@@locale": "cs",
+  "appTitle": "Pub Dashboard",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "loadingDashboard": "Načítám dashboard...",
+  "@loadingDashboard": {
+    "description": "Loading message for dashboard"
+  },
+  "failedToLoadData": "Nepodařilo se načíst data",
+  "@failedToLoadData": {
+    "description": "Error message when data fails to load"
+  },
+  "retry": "Zkusit znovu",
+  "@retry": {
+    "description": "Retry button text"
+  },
+  "authorizationToken": "Heslo",
+  "@authorizationToken": {
+    "description": "Authorization token dialog title"
+  },
+  "enterAuthToken": "Zadejte heslo",
+  "@enterAuthToken": {
+    "description": "Hint text for auth token input"
+  },
+  "invalidPassword": "Neplatné heslo",
+  "@invalidPassword": {
+    "description": "Error message for invalid password"
+  },
+  "cancel": "Zrušit",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+  "save": "Uložit",
+  "@save": {
+    "description": "Save button text"
+  },
+  "aiChat": "Pan Botka",
+  "@aiChat": {
+    "description": "Pan Botka chat screen title"
+  },
+  "startConversation": "Pozdravte Pana Botku",
+  "@startConversation": {
+    "description": "Empty state title for chat"
+  },
+  "askAiAboutPub": "Zeptejte se ho na cokoliv o hospodě",
+  "@askAiAboutPub": {
+    "description": "Empty state subtitle for chat"
+  },
+  "authenticationRequired": "Vyžadována autorizace",
+  "@authenticationRequired": {
+    "description": "Authentication required dialog title"
+  },
+  "setAuthTokenMessage": "Pro chat s Panem Botkou nastavte prosím heslo v dashboardu.",
+  "@setAuthTokenMessage": {
+    "description": "Message asking user to set auth token"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "OK button text"
+  },
+  "typeMessage": "Napište zprávu...",
+  "@typeMessage": {
+    "description": "Hint text for message input"
+  },
+  "open": "OTEVŘENO",
+  "@open": {
+    "description": "Pub open status"
+  },
+  "closed": "ZAVŘENO",
+  "@closed": {
+    "description": "Pub closed status"
+  },
+  "now": "Teď",
+  "@now": {
+    "description": "Current time indicator"
+  },
+  "beersLeft": "{count, plural, =1{pivo} few{piva} other{piv}}",
+  "@beersLeft": {
+    "description": "Label for beers remaining",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStock": "Docházejí zásoby!",
+  "@lowStock": {
+    "description": "Low stock warning"
+  },
+  "kegLabel": "{size}L sud",
+  "@kegLabel": {
+    "description": "Keg size label",
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "scaleInfo": "Info o váze",
+  "@scaleInfo": {
+    "description": "Scale info card title"
+  },
+  "weight": "Váha",
+  "@weight": {
+    "description": "Weight label"
+  },
+  "lastPour": "Poslední pivo",
+  "@lastPour": {
+    "description": "Last pour label"
+  },
+  "signal": "Signál",
+  "@signal": {
+    "description": "Signal label"
+  },
+  "unknown": "Neznámé",
+  "@unknown": {
+    "description": "Unknown value"
+  },
+  "justNow": "Právě teď",
+  "@justNow": {
+    "description": "Just now time indicator"
+  },
+  "timeAgo": "{time} zpět",
+  "@timeAgo": {
+    "description": "Time ago format",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warehouse": "Sklad",
+  "@warehouse": {
+    "description": "Warehouse card title"
+  },
+  "beersCount": "{count} piv",
+  "@beersCount": {
+    "description": "Total beers count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bank": "Banka",
+  "@bank": {
+    "description": "Bank card title"
+  },
+  "recentTransactions": "Poslední transakce",
+  "@recentTransactions": {
+    "description": "Recent transactions section header"
+  },
+  "beerHistory": "Historie piv",
+  "@beerHistory": {
+    "description": "Beer history chart title"
+  },
+  "failedToLoadChart": "Nepodařilo se načíst graf",
+  "@failedToLoadChart": {
+    "description": "Error message for chart loading"
+  },
+  "noDataAvailable": "Žádná data",
+  "@noDataAvailable": {
+    "description": "No data message"
+  },
+  "beersTooltip": "{count} piv\n{label}",
+  "@beersTooltip": {
+    "description": "Chart tooltip format",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "panBotkaPairing": "Párování PanBotka",
+  "@panBotkaPairing": {
+    "description": "PanBotka pairing dialog title"
+  },
+  "searchingForDevice": "Hledám zařízení...",
+  "@searchingForDevice": {
+    "description": "Searching for device message"
+  },
+  "connecting": "Připojuji...",
+  "@connecting": {
+    "description": "Connecting message"
+  },
+  "connected": "Připojeno",
+  "@connected": {
+    "description": "Connected message"
+  },
+  "pairDeviceInstructions": "Klepnutím na tlačítko níže vyhledáte a spárujete své zařízení PanBotka.",
+  "@pairDeviceInstructions": {
+    "description": "Instructions for pairing"
+  },
+  "needToBeInPub": "Musíte být v hospodě.",
+  "@needToBeInPub": {
+    "description": "Info about needing to be in pub"
+  },
+  "acceptPairingRequest": "Potvrďte požadavek na párování",
+  "@acceptPairingRequest": {
+    "description": "Pairing request title"
+  },
+  "pairingDialogInfo": "Mělo by se zobrazit systémové okno s žádostí o spárování s PanBotka.",
+  "@pairingDialogInfo": {
+    "description": "Info about pairing dialog"
+  },
+  "pairingSuccessful": "Párování úspěšné!",
+  "@pairingSuccessful": {
+    "description": "Pairing success message"
+  },
+  "devicePaired": "Vaše zařízení je nyní spárováno s PanBotka.",
+  "@devicePaired": {
+    "description": "Device paired message"
+  },
+  "errorOccurred": "Nastala chyba",
+  "@errorOccurred": {
+    "description": "Generic error message"
+  },
+  "pairDevice": "Spárovat zařízení",
+  "@pairDevice": {
+    "description": "Pair device button"
+  },
+  "done": "Hotovo",
+  "@done": {
+    "description": "Done button text"
+  },
+  "chartIntervalSession": "Relace",
+  "@chartIntervalSession": {
+    "description": "Chart interval: current session"
+  },
+  "chartInterval3h": "3h",
+  "@chartInterval3h": {
+    "description": "Chart interval: 3 hours"
+  },
+  "chartInterval12h": "12h",
+  "@chartInterval12h": {
+    "description": "Chart interval: 12 hours"
+  },
+  "chartInterval1d": "1d",
+  "@chartInterval1d": {
+    "description": "Chart interval: 1 day"
+  },
+  "chartInterval3d": "3d",
+  "@chartInterval3d": {
+    "description": "Chart interval: 3 days"
+  },
+  "chartInterval1w": "1t",
+  "@chartInterval1w": {
+    "description": "Chart interval: 1 week"
+  },
+  "chartInterval2w": "2t",
+  "@chartInterval2w": {
+    "description": "Chart interval: 2 weeks"
+  },
+  "statusOk": "OK",
+  "@statusOk": {
+    "description": "Status OK"
+  },
+  "statusError": "Chyba",
+  "@statusError": {
+    "description": "Status error"
+  },
+  "bleEnableBluetooth": "Prosím zapněte Bluetooth",
+  "@bleEnableBluetooth": {
+    "description": "Enable Bluetooth message"
+  },
+  "bleDeviceNotFound": "Zařízení PanBotka nenalezeno. Ujistěte se, že jste poblíž.",
+  "@bleDeviceNotFound": {
+    "description": "Device not found message"
+  },
+  "bleConnectionFailed": "Připojení selhalo. Zkuste to prosím znovu.",
+  "@bleConnectionFailed": {
+    "description": "Connection failed message"
+  },
+  "blePairingCancelled": "Párování bylo zrušeno",
+  "@blePairingCancelled": {
+    "description": "Pairing cancelled message"
+  },
+  "warehouseUpdateFailed": "Nepodařilo se aktualizovat sklad",
+  "@warehouseUpdateFailed": {
+    "description": "Warehouse update failed message"
+  },
+  "warehouseAuthRequired": "Pro úpravu skladu je vyžadována autorizace",
+  "@warehouseAuthRequired": {
+    "description": "Authentication required for warehouse modification"
+  },
+  "selectKegSize": "Vyberte velikost sudu",
+  "@selectKegSize": {
+    "description": "Title for keg size picker"
+  },
+  "noKeg": "Žádný sud",
+  "@noKeg": {
+    "description": "No keg option"
+  },
+  "setActiveKegFailed": "Nepodařilo se nastavit sud",
+  "@setActiveKegFailed": {
+    "description": "Error message when setting active keg fails"
+  },
+  "paymentQR": "QR kód pro platbu",
+  "@paymentQR": {
+    "description": "Payment QR dialog title"
+  },
+  "showPaymentQR": "Zobrazit platební QR",
+  "@showPaymentQR": {
+    "description": "Tooltip for show QR button"
+  },
+  "failedToLoadQR": "Nepodařilo se načíst QR kód",
+  "@failedToLoadQR": {
+    "description": "Error message when QR fails to load"
+  },
+  "enterAmount": "Zadejte castku",
+  "@enterAmount": {
+    "description": "Enter amount dialog title"
+  },
+  "amountHint": "Částka v Kč",
+  "@amountHint": {
+    "description": "Amount input hint"
+  },
+  "generate": "Generovat",
+  "@generate": {
+    "description": "Generate button text"
+  },
+  "invalidAmount": "Zadejte platnou castku",
+  "@invalidAmount": {
+    "description": "Invalid amount error message"
+  },
+  "amountDisplay": "{amount} Kč",
+  "@amountDisplay": {
+    "description": "Amount display format",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "refreshBank": "Obnovit data banky",
+  "@refreshBank": {
+    "description": "Tooltip for refresh bank button"
+  },
+  "failedToRefreshBank": "Nepodařilo se obnovit data banky",
+  "@failedToRefreshBank": {
+    "description": "Error message when bank refresh fails"
+  }
+}

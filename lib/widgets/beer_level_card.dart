@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
+import '../models/dashboard_model.dart';
+import '../providers/auth_provider.dart';
+import '../providers/dashboard_provider.dart';
+
+class BeerLevelCard extends ConsumerStatefulWidget {
+  final ScaleData scale;
+
+  const BeerLevelCard({super.key, required this.scale});
+
+  @override
+  ConsumerState<BeerLevelCard> createState() => _BeerLevelCardState();
+}
+
+class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
+  static const List<int> _kegSizes = [0, 10, 15, 20, 30, 50];
+  bool _isLoading = false;
+
+  Future<void> _setActiveKeg(int keg) async {
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(dashboardProvider.notifier).setActiveKeg(keg: keg);
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.setActiveKegFailed)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _showKegPicker() {
+    final l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                l10n.selectKegSize,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const Divider(height: 1),
+            ..._kegSizes.map((size) {
+              final isSelected = size == widget.scale.activeKeg;
+              return ListTile(
+                title: Text(size == 0 ? l10n.noKeg : l10n.kegLabel(size)),
+                trailing: isSelected
+                    ? Icon(
+                        Icons.check,
+                        color: Theme.of(context).colorScheme.primary,
+                      )
+                    : null,
+                onTap: _isLoading ? null : () => _setActiveKeg(size),
+              );
+            }),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final authState = ref.watch(authProvider);
+    final isAuthenticated = authState.isValidated;
+    final progress = widget.scale.beersTotal > 0
+        ? widget.scale.beersLeft / widget.scale.beersTotal
+        : 0.0;
+    final isLow = widget.scale.isLow;
+    final accentColor =
+        isLow ? const Color(0xFFFF9500) : const Color(0xFFFFB300);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: isLow
+            ? BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFFFF9500).withValues(alpha: 0.12),
+                    const Color(0xFFFF9500).withValues(alpha: 0.04),
+                  ],
+                ),
+              )
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.sports_bar_rounded,
+                      size: 28,
+                      color: accentColor,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    '${widget.scale.beersLeft}',
+                    style: TextStyle(
+                      fontSize: 48,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.beersLeft(widget.scale.beersLeft),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                height: 12,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(6),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Stack(
+                    children: [
+                      FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: progress,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: isLow
+                                  ? [
+                                      const Color(0xFFFF9500),
+                                      const Color(0xFFFF6D00)
+                                    ]
+                                  : [
+                                      const Color(0xFFFFB300),
+                                      const Color(0xFFFFC107)
+                                    ],
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: isAuthenticated && !_isLoading ? _showKegPicker : null,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_isLoading)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: accentColor,
+                            ),
+                          ),
+                        ),
+                      Text(
+                        l10n.kegLabel(widget.scale.activeKeg),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          color: accentColor,
+                        ),
+                      ),
+                      if (isAuthenticated && !_isLoading) ...[
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.edit,
+                          size: 20,
+                          color: accentColor,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

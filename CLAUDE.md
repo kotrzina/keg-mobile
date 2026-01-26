@@ -1,0 +1,271 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Build & Development Commands
+
+```bash
+flutter pub get              # Install dependencies
+flutter analyze              # Run static analysis
+flutter test                 # Run all tests
+flutter test test/widget_test.dart  # Run single test file
+flutter run -d macos         # Run on macOS
+flutter run -d android       # Run on Android
+flutter run -d chrome        # Run on web
+```
+
+**Note**: The user runs the app themselves. Do not attempt to run `flutter run`.
+
+## Architecture
+
+This is a Flutter app displaying pub keg scale data from `https://pub.kotrzina.cz/api/scale/dashboard`.
+
+**State Management**: Riverpod with `AutoDisposeAsyncNotifierProvider` for automatic cleanup. The `dashboardProvider` fetches data and auto-refreshes every 15 seconds.
+
+**Data Flow**:
+- `ApiService` fetches JSON from the API
+- `DashboardData` model parses the nested `scale` object containing pub status, warehouse, and bank data
+- `DashboardNotifier` manages state and refresh logic
+- Widgets consume state via `ref.watch(dashboardProvider)`
+
+**API Structure Note**: All data is nested under `scale` in the API response. The `DashboardData` class provides convenience getters (`pub`, `warehouse`, `bankBalance`, `bankTransactions`) for cleaner access.
+
+**Dashboard Layout** (in order):
+1. `PubStatusCard` - Open/closed status with icon (no times displayed)
+2. `BeerLevelCard` - Beers remaining with progress bar and active keg selector (no total count shown)
+3. `BankCard` - Bank balance and recent transactions (authenticated users only)
+4. `WarehouseCard` - Keg inventory with full-width rows per keg size
+
+**Scale Data Notes**:
+- Weight from API is in grams, displayed in kg (divided by 1000, formatted to 2 decimals e.g. "24.35 kg")
+- Low stock warning is not displayed in the UI
+
+**Charts** (not displayed in main dashboard, but infrastructure exists):
+- `fl_chart` library for line chart visualization
+- `chartProvider` fetches data from `/api/scale/chart?metric=scale_beers_left&interval=<interval>`
+- `chartIntervalProvider` manages selected interval state
+- Interval options: Session (ted), 3h, 12h, 1d, 3d, 1w, 2w (max)
+- Features: curved line, gradient fill, touch tooltips, interval selector chips
+
+**Chart Files**:
+- `lib/models/chart_model.dart` - `ChartDataPoint` with `label` (time) and `value` (beers)
+- `lib/providers/chart_provider.dart` - `ChartInterval` enum, `chartIntervalProvider`, `chartProvider`
+- `lib/widgets/beer_chart_card.dart` - `BeerChartCard` line chart with interval selector
+
+**BLE Connectivity**:
+- `BleService` wraps `flutter_blue_plus` for scanning and connecting to BLE devices
+- `BleNotifier` (StateNotifier) manages connection state with `bleProvider`
+- Target device: "PanBotka" (ESP32) - auto-connects when discovered during scan
+- 10-second scan timeout
+- UI: Bluetooth icon in AppBar opens `BleScanDialog` for single-button pairing
+
+**BLE Constants**:
+- Device name: `PanBotka`
+- Service UUID: `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
+
+**BLE Pairing Flow**:
+1. User taps Bluetooth icon in AppBar, opening `BleScanDialog`
+2. User taps "Pair Device" button to start scanning
+3. App scans for devices matching name "PanBotka" OR advertising the service UUID
+4. When found, scan stops and connection initiates automatically
+5. ESP32 requests encrypted connection, triggering OS pairing dialog (Just Works - no PIN)
+6. User accepts system pairing prompt
+7. On success, app shows confirmation and disconnects (bond persists)
+
+**BLE Connection States** (`BleConnectionStatus`):
+| State | Description |
+|-------|-------------|
+| `disconnected` | Idle, ready to scan |
+| `scanning` | Searching for PanBotka device |
+| `connecting` | Initiating BLE connection |
+| `pairing` | Waiting for user to accept OS pairing dialog |
+| `connected` | Active connection (transient) |
+| `success` | Pairing completed successfully |
+| `error` | Error occurred (with message) |
+
+**BLE Error Messages**:
+| Condition | Message |
+|-----------|---------|
+| Bluetooth off | "Please enable Bluetooth" |
+| Device not found | "PanBotka device not found. Make sure you're nearby." |
+| Connection failed | "Connection failed. Please try again." |
+| Pairing rejected | "Pairing was cancelled" |
+
+**BLE Files**:
+- `lib/models/ble_model.dart` - `BleConnectionStatus` enum and `BleState` class
+- `lib/services/ble_service.dart` - Low-level BLE operations (scan, connect, disconnect)
+- `lib/providers/ble_provider.dart` - State management with Riverpod
+- `lib/widgets/ble_scan_dialog.dart` - Single-button pairing UI dialog
+
+**AI Chat**:
+- `ChatScreen` provides conversational AI interface (requires authentication)
+- `chatMessagesProvider` manages message list with `ChatNotifier`
+- `chatLoadingProvider` tracks when awaiting AI response
+- Features: message bubbles (user right, bot left), typing indicator (animated dots), auto-scroll
+- Posts to `/api/ai/test` endpoint with full conversation history
+- Error handling via SnackBar notifications
+
+**Chat Files**:
+- `lib/models/chat_model.dart` - `ChatMessage` with `text`, `from` fields and factories
+- `lib/providers/chat_provider.dart` - `chatMessagesProvider`, `chatLoadingProvider`, `ChatNotifier`
+- `lib/screens/chat_screen.dart` - Full chat UI with input bar and message list
+
+**App Lifecycle Management**:
+- `AppLifecycleNotifier` observes Flutter app lifecycle via `WidgetsBindingObserver`
+- `appLifecycleProvider` exposes current `AppLifecycleState`
+- Dashboard auto-refresh pauses when app is suspended, resumes when app is resumed
+- Ensures efficient battery usage and prevents unnecessary network calls
+
+**Localization**:
+- Supports Czech (cs) and English (en) languages
+- Translation files: `lib/l10n/app_cs.arb`, `lib/l10n/app_en.arb`
+- Auto-generated: `lib/l10n/app_localizations.dart`, `app_localizations_cs.dart`, `app_localizations_en.dart`
+- Access via `AppLocalizations.of(context)!`
+
+**Warehouse Management**:
+- `WarehouseCard` displays keg inventory in full-width rows (one keg size per row)
+- Each row shows: keg size (left), count (right), +/- buttons at edges (authenticated only)
+- Buttons only visible when user has valid auth token (via `authProvider`)
+- Each keg size (10L, 15L, 20L, 30L, 50L) can be incremented/decremented independently
+- Minus button disabled when count is 0
+- Loading state tracked per keg size during API calls
+- Uses `POST /api/scale/warehouse` endpoint with `{"keg": size, "way": "up"|"down"}`
+- After update, dashboard auto-refreshes to show new counts
+- Total beers count badge is not displayed
+
+## Target Platforms
+
+macOS and Android (configured in project creation).
+
+**Network permissions**:
+- `macos/Runner/*.entitlements` - `com.apple.security.network.client`
+- `android/app/src/main/AndroidManifest.xml` - `INTERNET` permission
+
+**Bluetooth permissions**:
+- `macos/Runner/*.entitlements` - `com.apple.security.device.bluetooth`
+- `macos/Runner/Info.plist` - `NSBluetoothAlwaysUsageDescription`
+- `android/app/src/main/AndroidManifest.xml` - `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` (legacy)
+
+## App Icon
+
+The app icon is a robot holding a beer. Source image: `img.png` (1024x1024) in project root.
+
+**Icon locations**:
+- iOS: `ios/Runner/Assets.xcassets/AppIcon.appiconset/` (20px to 1024px)
+- macOS: `macos/Runner/Assets.xcassets/AppIcon.appiconset/` (16px to 1024px)
+- Android: `android/app/src/main/res/mipmap-*/ic_launcher.png` (48px to 192px)
+
+**To regenerate icons** (after updating `img.png`):
+```bash
+# iOS icons
+sips -z 20 20 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png
+sips -z 40 40 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png
+sips -z 60 60 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png
+sips -z 29 29 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png
+sips -z 58 58 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png
+sips -z 87 87 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png
+sips -z 40 40 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png
+sips -z 80 80 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png
+sips -z 120 120 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png
+sips -z 120 120 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png
+sips -z 180 180 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png
+sips -z 76 76 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png
+sips -z 152 152 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png
+sips -z 167 167 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png
+sips -z 1024 1024 img.png --out ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png
+
+# macOS icons
+sips -z 16 16 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png
+sips -z 32 32 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png
+sips -z 64 64 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png
+sips -z 128 128 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png
+sips -z 256 256 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
+sips -z 512 512 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+sips -z 1024 1024 img.png --out macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png
+
+# Android launcher icons
+sips -z 48 48 img.png --out android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+sips -z 72 72 img.png --out android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+sips -z 96 96 img.png --out android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+sips -z 144 144 img.png --out android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+sips -z 192 192 img.png --out android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+flutter clean
+```
+
+## Deployment
+
+Automated via GitHub Actions (`.github/workflows/deploy.yml`).
+
+**Triggers**:
+- Push tag starting with `v` (e.g., `v1.0.0`)
+- Manual workflow dispatch with platform selection (`all`, `android`, `macos`)
+
+**Pipeline**:
+1. Test job runs `flutter analyze` and `flutter test`
+2. Android: builds app bundle, deploys to Google Play internal track
+3. macOS: builds, signs, notarizes, uploads to App Store Connect
+
+**Required GitHub Secrets**: See `README.md` for full list.
+
+## Backend API Documentation
+
+Base URL: `https://pub.kotrzina.cz`
+
+### Authentication
+
+| Token | Header | Usage |
+|-------|--------|-------|
+| `Password` | `Authorization` | User/admin actions |
+| `AuthToken` | `Authorization` | IoT device communication |
+
+Some endpoints also accept authentication via query parameter `auth`.
+
+### Endpoints
+
+#### GET /api/scale/dashboard
+Get current scale status and dashboard data. Without authentication, `bank_balance` and `bank_transactions` are zeroed/empty.
+
+#### GET /api/scale/chart
+Get historical metric data for charts.
+- `metric`: `"scale_beers_left"` or `"scale_active_keg"`
+- `interval`: Duration (`1h`, `2d`, `3w`, `4m`, `1y`) or `"ted"` for current session
+
+#### POST /api/scale/warehouse
+Adjust warehouse inventory. Requires `Password`.
+```json
+{"keg": 50, "way": "up"}
+```
+`keg`: 10, 15, 20, 30, or 50 liters. `way`: "up" or "down".
+
+#### POST /api/pub/active_keg
+Set the currently active keg size. Requires `Password`.
+```json
+{"keg": 50}
+```
+`keg`: 0, 10, 15, 20, 30, or 50 liters (0 = none).
+
+#### GET /api/check/password
+Validate password. Returns 204 No Content if valid.
+
+#### POST /api/ai/test
+Test AI chat responses. Requires `Password`.
+```json
+[{"text": "Hello", "from": "me"}, {"text": "Hi!", "from": "bot"}]
+```
+
+#### GET /api/payment/qr?auth=<Password>&amount=<amount>
+Generate QR code for bank payment (PNG). Optional `amount` parameter specifies payment amount.
+
+#### PUT /api/bank/refresh
+Refresh bank data from external source. Requires `Password`. Returns 204 No Content on success.
+
+#### GET /api/wa/qr?auth=<AuthToken>
+Get WhatsApp login QR code (PNG 1024x1024).
+
+#### GET /metrics
+Prometheus metrics endpoint.
+
+#### POST /api/scale/push
+Receive weight measurements from Arduino scale. Requires `AuthToken`.
+Format: `push|messageId|rssi|value`
