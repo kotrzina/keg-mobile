@@ -26,14 +26,8 @@ class _BankCardState extends ConsumerState<BankCard> {
   bool _isRefreshing = false;
 
   List<BankTransaction> get _sortedTransactions {
-    final transactions = List<BankTransaction>.from(widget.transactions);
-    transactions.sort((a, b) {
-      if (a.date == null && b.date == null) return 0;
-      if (a.date == null) return 1;
-      if (b.date == null) return -1;
-      return b.date!.compareTo(a.date!); // Newest first
-    });
-    return transactions;
+    // API returns oldest to newest, reverse for newest to oldest display
+    return widget.transactions.reversed.toList();
   }
 
   void _showAmountDialog() {
@@ -193,7 +187,7 @@ class _BankCardState extends ConsumerState<BankCard> {
       symbol: widget.balance.currency,
       decimalDigits: 0,
     );
-    final dateFormat = DateFormat('dd.MM.yyyy');
+    final dateFormat = DateFormat('d.M.');
     const greenColor = Color(0xFF00C853);
     const redColor = Color(0xFFFF3B30);
 
@@ -215,16 +209,6 @@ class _BankCardState extends ConsumerState<BankCard> {
                     Icons.account_balance_rounded,
                     size: 20,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(
-                    l10n.bank,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (isAuthenticated) ...[

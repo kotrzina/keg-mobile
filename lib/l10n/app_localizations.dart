@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// Keg size label
   ///
   /// In cs, this message translates to:
-  /// **'{size}L sud'**
+  /// **'{size} L'**
   String kegLabel(int size);
 
   /// Scale info card title

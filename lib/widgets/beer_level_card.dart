@@ -82,8 +82,9 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
     final isAuthenticated = authState.isValidated;
-    final progress = widget.scale.beersTotal > 0
-        ? widget.scale.beersLeft / widget.scale.beersTotal
+    final kegCapacity = widget.scale.activeKeg * 2;
+    final progress = kegCapacity > 0
+        ? (widget.scale.beersLeft / kegCapacity).clamp(0.0, 1.0)
         : 0.0;
     final isLow = widget.scale.isLow;
     final accentColor =
@@ -145,39 +146,39 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
                 ],
               ),
               const SizedBox(height: 20),
-              Container(
-                height: 12,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: Stack(
-                    children: [
-                      FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: progress,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: isLow
-                                  ? [
-                                      const Color(0xFFFF9500),
-                                      const Color(0xFFFF6D00)
-                                    ]
-                                  : [
-                                      const Color(0xFFFFB300),
-                                      const Color(0xFFFFC107)
-                                    ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return Container(
+                    height: 12,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: constraints.maxWidth * progress,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: isLow
+                                    ? [
+                                        const Color(0xFFFF9500),
+                                        const Color(0xFFFF6D00)
+                                      ]
+                                    : [
+                                        const Color(0xFFFFB300),
+                                        const Color(0xFFFFC107)
+                                      ],
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(6),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               GestureDetector(

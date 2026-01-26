@@ -83,7 +83,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String kegLabel(int size) {
-    return '${size}L sud';
+    return '$size L';
   }
 
   @override

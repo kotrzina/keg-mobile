@@ -21,7 +21,7 @@
   "now": "Now",
   "beersLeft": "{count, plural, =1{beer} other{beers}}",
   "lowStock": "Low stock!",
-  "kegLabel": "{size}L keg",
+  "kegLabel": "{size} L",
   "scaleInfo": "Scale Info",
   "weight": "Weight",
   "lastPour": "Last pour",

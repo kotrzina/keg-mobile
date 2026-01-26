@@ -207,9 +207,19 @@ class BankTransaction {
     final rawCurrency = json['currency'] ?? 'Kč';
     final currency = rawCurrency == 'CZK' ? 'Kč' : rawCurrency;
 
+    // Parse date: extract only the date portion (YYYY-MM-DD) to avoid timezone issues
+    // API returns dates in Prague timezone, we only care about the date, not the time
+    DateTime? date;
+    if (json['date'] != null) {
+      final dateStr = json['date'].toString();
+      if (dateStr.length >= 10) {
+        date = DateTime.tryParse(dateStr.substring(0, 10));
+      }
+    }
+
     return BankTransaction(
       id: json['id'] ?? 0,
-      date: json['date'] != null ? DateTime.tryParse(json['date']) : null,
+      date: date,
       amount: _parseDouble(json['amount']),
       currency: currency,
       account: json['account'] ?? '',

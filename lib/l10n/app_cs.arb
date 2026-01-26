@@ -89,7 +89,7 @@
   "@lowStock": {
     "description": "Low stock warning"
   },
-  "kegLabel": "{size}L sud",
+  "kegLabel": "{size} L",
   "@kegLabel": {
     "description": "Keg size label",
     "placeholders": {

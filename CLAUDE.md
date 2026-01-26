@@ -36,6 +36,12 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 3. `BankCard` - Bank balance and recent transactions (authenticated users only)
 4. `WarehouseCard` - Keg inventory with full-width rows per keg size
 
+**BeerLevelCard Progress Bar**:
+- Progress calculated as `beersLeft / (activeKeg * 2)` where activeKeg is in liters
+- Each liter = 2 beers (0.5L per beer), so a 10L keg holds 20 beers
+- Uses `LayoutBuilder` to get explicit width constraints for proper rendering
+- Gradient fill: orange when low stock, yellow/amber otherwise
+
 **Scale Data Notes**:
 - Weight from API is in grams, displayed in kg (divided by 1000, formatted to 2 decimals e.g. "24.35 kg")
 - Low stock warning is not displayed in the UI
