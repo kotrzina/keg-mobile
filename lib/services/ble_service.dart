@@ -17,15 +17,41 @@ class BleService {
     return state == BluetoothAdapterState.on;
   }
 
+  Future<String?> checkBluetoothReady() async {
+    // Check if Bluetooth is supported
+    if (await FlutterBluePlus.isSupported == false) {
+      return 'Bluetooth is not supported on this device';
+    }
+
+    // Check adapter state
+    final state = await FlutterBluePlus.adapterState.first;
+
+    switch (state) {
+      case BluetoothAdapterState.on:
+        return null; // Ready
+      case BluetoothAdapterState.off:
+        return 'Please enable Bluetooth';
+      case BluetoothAdapterState.unauthorized:
+        return 'Bluetooth permission denied. Please grant permission in Settings.';
+      case BluetoothAdapterState.turningOn:
+        return 'Bluetooth is turning on, please wait';
+      case BluetoothAdapterState.turningOff:
+        return 'Bluetooth is turning off';
+      default:
+        return 'Bluetooth is not available';
+    }
+  }
+
   Future<void> startScan({
     required void Function(List<ScanResult>) onResults,
     required void Function() onScanComplete,
     required void Function(String) onError,
   }) async {
     try {
-      final bluetoothOn = await isBluetoothOn();
-      if (!bluetoothOn) {
-        onError('Bluetooth is turned off');
+      // Check Bluetooth is ready (handles permissions and state)
+      final error = await checkBluetoothReady();
+      if (error != null) {
+        onError(error);
         return;
       }
 
@@ -38,7 +64,13 @@ class BleService {
       // Scan completed
       onScanComplete();
     } catch (e) {
-      onError('Scan failed: $e');
+      // Handle permission-related exceptions
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('permission') || errorStr.contains('unauthorized')) {
+        onError('Bluetooth permission denied. Please grant permission in Settings.');
+      } else {
+        onError('Scan failed: $e');
+      }
     }
   }
 

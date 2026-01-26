@@ -47,13 +47,9 @@ class BleNotifier extends StateNotifier<BleState> {
         }
       },
       onError: (error) {
-        String message = error;
-        if (error.contains('Bluetooth is turned off')) {
-          message = 'Please enable Bluetooth';
-        }
         state = state.copyWith(
           status: BleConnectionStatus.error,
-          errorMessage: message,
+          errorMessage: error,
         );
       },
     );

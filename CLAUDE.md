@@ -86,7 +86,11 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **BLE Error Messages**:
 | Condition | Message |
 |-----------|---------|
+| Bluetooth not supported | "Bluetooth is not supported on this device" |
 | Bluetooth off | "Please enable Bluetooth" |
+| Permission denied | "Bluetooth permission denied. Please grant permission in Settings." |
+| Bluetooth turning on | "Bluetooth is turning on, please wait" |
+| Bluetooth unavailable | "Bluetooth is not available" |
 | Device not found | "PanBotka device not found. Make sure you're nearby." |
 | Connection failed | "Connection failed. Please try again." |
 | Pairing rejected | "Pairing was cancelled" |
@@ -135,13 +139,14 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 ## Target Platforms
 
-macOS and Android (configured in project creation).
+iOS, macOS, and Android.
 
 **Network permissions**:
 - `macos/Runner/*.entitlements` - `com.apple.security.network.client`
 - `android/app/src/main/AndroidManifest.xml` - `INTERNET` permission
 
 **Bluetooth permissions**:
+- `ios/Runner/Info.plist` - `NSBluetoothAlwaysUsageDescription`, `NSBluetoothPeripheralUsageDescription`
 - `macos/Runner/*.entitlements` - `com.apple.security.device.bluetooth`
 - `macos/Runner/Info.plist` - `NSBluetoothAlwaysUsageDescription`
 - `android/app/src/main/AndroidManifest.xml` - `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` (legacy)
