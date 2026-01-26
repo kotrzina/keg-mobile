@@ -2,6 +2,8 @@
 
 A Flutter app for monitoring pub keg scale data from [pub.kotrzina.cz](https://pub.kotrzina.cz).
 
+> **100% Vibecoded** - This entire app was built using AI-assisted development with [Claude Code](https://claude.ai/code).
+
 ## Features
 
 - **Pub Status** - Real-time open/closed status
