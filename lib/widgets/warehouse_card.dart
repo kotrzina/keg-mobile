@@ -85,6 +85,13 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
                         fontWeight: FontWeight.w600,
                       ),
                 ),
+                const Spacer(),
+                Text(
+                  l10n.beersCount(widget.totalBeers),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
