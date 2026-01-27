@@ -41,6 +41,7 @@ dependencies:
   intl: ^0.20.2
   flutter_blue_plus: ^1.32.0
   fl_chart: ^0.69.0
+  shared_preferences: ^2.2.2
 
 dev_dependencies:
   flutter_test:

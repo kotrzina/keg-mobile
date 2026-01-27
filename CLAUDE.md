@@ -146,6 +146,17 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - After update, dashboard auto-refreshes to show new counts
 - Total beers count badge is not displayed
 
+**Authentication Persistence**:
+- Password is persisted locally using `shared_preferences`
+- On app startup, saved password is loaded and re-validated against the API
+- If validation fails (password changed or expired), saved password is cleared
+- Password is saved only after successful API validation
+- `AuthState.isLoading` tracks initialization state during startup
+- Stored under key `auth_token` in SharedPreferences
+
+**Auth Files**:
+- `lib/providers/auth_provider.dart` - `AuthState`, `AuthNotifier`, `authProvider`, `authTokenProvider`
+
 ## Target Platforms
 
 iOS, macOS, and Android.
