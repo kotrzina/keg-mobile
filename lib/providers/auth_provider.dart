@@ -32,13 +32,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final savedToken = prefs.getString(_tokenKey);
 
     if (savedToken != null && savedToken.isNotEmpty) {
-      final isValid = await _apiService.checkPassword(savedToken);
-      if (isValid) {
+      final statusCode = await _apiService.checkPassword(savedToken);
+      if (statusCode == 204) {
         state = AuthState(token: savedToken, isValidated: true);
         return;
-      } else {
+      } else if (statusCode == 401) {
+        // Only clear cache on explicit 401 (unauthorized)
         await prefs.remove(_tokenKey);
       }
+      // On network error (null) or other status codes, keep token but don't validate
     }
     state = const AuthState();
   }
@@ -50,7 +52,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return false;
     }
 
-    final isValid = await _apiService.checkPassword(token);
+    final statusCode = await _apiService.checkPassword(token);
+    final isValid = statusCode == 204;
     if (isValid) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_tokenKey, token);

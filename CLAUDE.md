@@ -149,8 +149,8 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **Authentication Persistence**:
 - Password is persisted locally using `shared_preferences`
 - On app startup, saved password is loaded and re-validated against the API
-- If validation fails (password changed or expired), saved password is cleared
-- Password is saved only after successful API validation
+- Saved password is only cleared on explicit 401 response (not on network errors)
+- Password is saved only after successful API validation (204 response)
 - `AuthState.isLoading` tracks initialization state during startup
 - Stored under key `auth_token` in SharedPreferences
 

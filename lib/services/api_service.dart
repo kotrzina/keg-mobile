@@ -40,15 +40,16 @@ class ApiService {
     }
   }
 
-  Future<bool> checkPassword(String password) async {
+  /// Returns status code on success, null on network error
+  Future<int?> checkPassword(String password) async {
     try {
       final response = await http.get(
         Uri.parse(_checkPasswordUrl),
         headers: {'Authorization': password},
       );
-      return response.statusCode == 204;
+      return response.statusCode;
     } catch (e) {
-      return false;
+      return null;
     }
   }
 
