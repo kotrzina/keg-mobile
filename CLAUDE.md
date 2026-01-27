@@ -63,7 +63,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - `BleNotifier` (StateNotifier) manages connection state with `bleProvider`
 - Target device: "PanBotka" (ESP32) - auto-connects when discovered during scan
 - 10-second scan timeout
-- UI: Bluetooth icon in AppBar opens `BleScanDialog` for single-button pairing
+- UI: Bluetooth icon in AppBar only visible when device is nearby, opens `BleScanDialog` for pairing
 
 **BLE Constants**:
 - Device name: `PanBotka`
@@ -109,6 +109,25 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - `lib/services/ble_service.dart` - Low-level BLE operations (scan, connect, disconnect)
 - `lib/providers/ble_provider.dart` - State management with Riverpod
 - `lib/widgets/ble_scan_dialog.dart` - Single-button pairing UI dialog
+
+**BLE Presence Detection**:
+- Passive background scanning to detect when PanBotka device is nearby
+- Bluetooth icon in AppBar only appears when device is detected (authenticated users only)
+- 3-second scans every 30 seconds (battery-efficient)
+- Auto-pauses when: app is backgrounded, user is not authenticated, or pairing flow is active
+- Uses `BleService.isTargetDevice()` for consistent device matching
+
+**BLE Presence States** (`PresenceStatus`):
+| State | Description |
+|-------|-------------|
+| `unknown` | Initial state, no scan performed yet |
+| `scanning` | Currently performing presence scan |
+| `detected` | Device found in last scan |
+| `notDetected` | Device not found in last scan |
+
+**BLE Presence Files**:
+- `lib/models/ble_presence_model.dart` - `PresenceStatus` enum and `BlePresenceState` class
+- `lib/providers/ble_presence_provider.dart` - `blePresenceProvider` with periodic scanning logic
 
 **AI Chat**:
 - `ChatScreen` provides conversational AI interface (requires authentication)

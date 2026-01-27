@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/ble_provider.dart';
+import '../providers/ble_presence_provider.dart';
 import '../models/ble_model.dart';
 import '../widgets/pub_status_card.dart';
 import '../widgets/beer_level_card.dart';
@@ -39,6 +40,16 @@ class HomeScreen extends ConsumerWidget {
               if (!authState.isValidated) return const SizedBox.shrink();
 
               final bleState = ref.watch(bleProvider);
+              final presenceState = ref.watch(blePresenceProvider);
+
+              // Only show button when device is nearby or actively pairing
+              final isActivePairing =
+                  bleState.status != BleConnectionStatus.disconnected &&
+                      bleState.status != BleConnectionStatus.error;
+              if (!presenceState.isNearby && !isActivePairing) {
+                return const SizedBox.shrink();
+              }
+
               final isActive = bleState.status == BleConnectionStatus.connected ||
                   bleState.status == BleConnectionStatus.pairing ||
                   bleState.status == BleConnectionStatus.success;
