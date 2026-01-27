@@ -20,6 +20,7 @@ class DashboardData {
   int get warehouseBeersLeft => scale.warehouseBeersLeft;
   BankBalance get bankBalance => scale.bankBalance;
   List<BankTransaction> get bankTransactions => scale.bankTransactions;
+  List<BtDevice> get btDevices => scale.btDevices;
 }
 
 class ScaleData {
@@ -41,6 +42,7 @@ class ScaleData {
   final int warehouseBeersLeft;
   final BankBalance bankBalance;
   final List<BankTransaction> bankTransactions;
+  final List<BtDevice> btDevices;
 
   ScaleData({
     required this.beersLeft,
@@ -61,6 +63,7 @@ class ScaleData {
     required this.warehouseBeersLeft,
     required this.bankBalance,
     required this.bankTransactions,
+    required this.btDevices,
   });
 
   factory ScaleData.fromJson(Map<String, dynamic> json) {
@@ -92,6 +95,9 @@ class ScaleData {
       bankBalance: BankBalance.fromJson(json['bank_balance'] ?? {}),
       bankTransactions: (json['bank_transactions'] as List<dynamic>? ?? [])
           .map((e) => BankTransaction.fromJson(e))
+          .toList(),
+      btDevices: (json['bt_devices'] as List<dynamic>? ?? [])
+          .map((e) => BtDevice.fromJson(e))
           .toList(),
     );
   }
@@ -229,6 +235,29 @@ class BankTransaction {
       variableSymbol: json['variable_symbol'] ?? '',
       recipientMessage: json['recipient_message'] ?? '',
       type: json['type'] ?? '',
+    );
+  }
+}
+
+class BtDevice {
+  final String name;
+  final String identityAddress;
+  final int rssi;
+  final bool known;
+
+  BtDevice({
+    required this.name,
+    required this.identityAddress,
+    required this.rssi,
+    required this.known,
+  });
+
+  factory BtDevice.fromJson(Map<String, dynamic> json) {
+    return BtDevice(
+      name: json['name'] ?? '',
+      identityAddress: json['identity_address'] ?? '',
+      rssi: json['rssi'] ?? 0,
+      known: json['known'] ?? false,
     );
   }
 }

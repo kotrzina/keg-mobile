@@ -87,4 +87,23 @@ class DashboardNotifier extends AutoDisposeAsyncNotifier<DashboardData> {
 
     await refresh();
   }
+
+  Future<void> renameDevice({
+    required String identityAddress,
+    required String deviceName,
+  }) async {
+    final authToken = ref.read(authTokenProvider);
+    if (authToken == null || authToken.isEmpty) {
+      throw ApiException('Authentication required');
+    }
+
+    final apiService = ref.read(apiServiceProvider);
+    await apiService.renameDevice(
+      identityAddress: identityAddress,
+      deviceName: deviceName,
+      authToken: authToken,
+    );
+
+    await refresh();
+  }
 }

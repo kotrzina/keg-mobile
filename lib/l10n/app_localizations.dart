@@ -571,6 +571,36 @@ abstract class AppLocalizations {
   /// In cs, this message translates to:
   /// **'Ověřuji párování...'**
   String get verifyingBond;
+
+  /// Bluetooth devices card title
+  ///
+  /// In cs, this message translates to:
+  /// **'Bluetooth zařízení'**
+  String get btDevices;
+
+  /// Rename device dialog title
+  ///
+  /// In cs, this message translates to:
+  /// **'Přejmenovat zařízení'**
+  String get renameDevice;
+
+  /// Device name input hint
+  ///
+  /// In cs, this message translates to:
+  /// **'Zadejte název zařízení'**
+  String get deviceNameHint;
+
+  /// Device name required error
+  ///
+  /// In cs, this message translates to:
+  /// **'Název zařízení je povinný'**
+  String get deviceNameRequired;
+
+  /// Device rename failed error
+  ///
+  /// In cs, this message translates to:
+  /// **'Nepodařilo se přejmenovat zařízení'**
+  String get deviceRenameFailed;
 }
 
 class _AppLocalizationsDelegate

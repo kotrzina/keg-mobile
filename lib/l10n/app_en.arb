@@ -78,5 +78,10 @@
   "amountDisplay": "{amount} Kč",
   "refreshBank": "Refresh bank data",
   "failedToRefreshBank": "Failed to refresh bank data",
-  "verifyingBond": "Verifying pairing..."
+  "verifyingBond": "Verifying pairing...",
+  "btDevices": "Bluetooth Devices",
+  "renameDevice": "Rename Device",
+  "deviceNameHint": "Enter device name",
+  "deviceNameRequired": "Device name is required",
+  "deviceRenameFailed": "Failed to rename device"
 }

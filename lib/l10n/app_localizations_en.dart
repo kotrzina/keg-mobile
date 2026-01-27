@@ -267,4 +267,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyingBond => 'Verifying pairing...';
+
+  @override
+  String get btDevices => 'Bluetooth Devices';
+
+  @override
+  String get renameDevice => 'Rename Device';
+
+  @override
+  String get deviceNameHint => 'Enter device name';
+
+  @override
+  String get deviceNameRequired => 'Device name is required';
+
+  @override
+  String get deviceRenameFailed => 'Failed to rename device';
 }

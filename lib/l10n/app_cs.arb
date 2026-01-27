@@ -348,5 +348,25 @@
   "verifyingBond": "Ověřuji párování...",
   "@verifyingBond": {
     "description": "Verifying bond message"
+  },
+  "btDevices": "Bluetooth zařízení",
+  "@btDevices": {
+    "description": "Bluetooth devices card title"
+  },
+  "renameDevice": "Přejmenovat zařízení",
+  "@renameDevice": {
+    "description": "Rename device dialog title"
+  },
+  "deviceNameHint": "Zadejte název zařízení",
+  "@deviceNameHint": {
+    "description": "Device name input hint"
+  },
+  "deviceNameRequired": "Název zařízení je povinný",
+  "@deviceNameRequired": {
+    "description": "Device name required error"
+  },
+  "deviceRenameFailed": "Nepodařilo se přejmenovat zařízení",
+  "@deviceRenameFailed": {
+    "description": "Device rename failed error"
   }
 }

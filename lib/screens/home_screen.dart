@@ -10,6 +10,7 @@ import '../widgets/pub_status_card.dart';
 import '../widgets/beer_level_card.dart';
 import '../widgets/warehouse_card.dart';
 import '../widgets/bank_card.dart';
+import '../widgets/bt_devices_card.dart';
 import '../widgets/ble_scan_dialog.dart';
 import 'chat_screen.dart';
 
@@ -136,6 +137,8 @@ class HomeScreen extends ConsumerWidget {
                         warehouse: data.warehouse,
                         totalBeers: data.warehouseBeersLeft,
                       ),
+                      const SizedBox(height: 12),
+                      BtDevicesCard(devices: data.btDevices),
                     ],
                   );
                 },

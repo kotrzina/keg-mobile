@@ -6,7 +6,7 @@ import '../models/chat_model.dart';
 import '../models/chart_model.dart';
 
 class ApiService {
-  static const String _baseUrl = 'https://pub.kotrzina.cz';
+  static const String _baseUrl = 'http://100.105.52.18:8080';
   static const String _dashboardUrl = '$_baseUrl/api/scale/dashboard';
   static const String _chatUrl = '$_baseUrl/api/ai/test';
   static const String _checkPasswordUrl = '$_baseUrl/api/check/password';
@@ -15,6 +15,7 @@ class ApiService {
   static const String _activeKegUrl = '$_baseUrl/api/pub/active_keg';
   static const String _paymentQrUrl = '$_baseUrl/api/payment/qr';
   static const String _bankRefreshUrl = '$_baseUrl/api/bank/refresh';
+  static const String _deviceRenameUrl = '$_baseUrl/api/device/rename';
 
   Future<DashboardData> fetchDashboard({String? authToken}) async {
     try {
@@ -211,6 +212,36 @@ class ApiService {
       if (response.statusCode != 204) {
         throw ApiException(
           'Failed to refresh bank data',
+          statusCode: response.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException('Network error: $e');
+    }
+  }
+
+  Future<void> renameDevice({
+    required String identityAddress,
+    required String deviceName,
+    required String authToken,
+  }) async {
+    try {
+      final response = await http.put(
+        Uri.parse(_deviceRenameUrl),
+        headers: {
+          'Authorization': authToken,
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'identity_address': identityAddress,
+          'device_name': deviceName,
+        }),
+      );
+
+      if (response.statusCode != 204) {
+        throw ApiException(
+          'Failed to rename device',
           statusCode: response.statusCode,
         );
       }

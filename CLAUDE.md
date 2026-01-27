@@ -28,13 +28,14 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - `DashboardNotifier` manages state and refresh logic
 - Widgets consume state via `ref.watch(dashboardProvider)`
 
-**API Structure Note**: All data is nested under `scale` in the API response. The `DashboardData` class provides convenience getters (`pub`, `warehouse`, `bankBalance`, `bankTransactions`) for cleaner access.
+**API Structure Note**: All data is nested under `scale` in the API response. The `DashboardData` class provides convenience getters (`pub`, `warehouse`, `bankBalance`, `bankTransactions`, `btDevices`) for cleaner access.
 
 **Dashboard Layout** (in order):
 1. `PubStatusCard` - Open/closed status with icon (no times displayed)
 2. `BeerLevelCard` - Beers remaining with progress bar and active keg selector (no total count shown)
 3. `BankCard` - Bank balance and recent transactions (authenticated users only, all transactions rendered without scrolling)
 4. `WarehouseCard` - Keg inventory with full-width rows per keg size
+5. `BtDevicesCard` - Connected Bluetooth devices (authenticated users only)
 
 **BeerLevelCard Progress Bar**:
 - Progress calculated as `beersLeft / (activeKeg * 2)` where activeKeg is in liters
@@ -176,6 +177,18 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **Auth Files**:
 - `lib/providers/auth_provider.dart` - `AuthState`, `AuthNotifier`, `authProvider`, `authTokenProvider`
 
+**Bluetooth Devices**:
+- `BtDevicesCard` displays nearby Bluetooth devices detected by the backend
+- Known devices (paired/recognized) shown first with green checkmark icon
+- Unknown devices shown below a divider with unknown device icon
+- Each row displays: device name and RSSI signal strength (dBm)
+- Tap on any device (when authenticated) to rename it via dialog
+- Uses `PUT /api/device/rename` endpoint to update device names
+
+**BT Devices Files**:
+- `lib/models/dashboard_model.dart` - `BtDevice` class with `name`, `identityAddress`, `rssi`, `known` fields
+- `lib/widgets/bt_devices_card.dart` - Card widget with rename dialog
+
 ## Target Platforms
 
 iOS, macOS, and Android.
@@ -313,3 +326,9 @@ Prometheus metrics endpoint.
 #### POST /api/scale/push
 Receive weight measurements from Arduino scale. Requires `AuthToken`.
 Format: `push|messageId|rssi|value`
+
+#### PUT /api/device/rename
+Rename a known BLE device. Requires `Password`. Returns 204 No Content on success.
+```json
+{"identity_address": "52:4B:38:1D:05:A7", "device_name": "Tomas Kozak"}
+```

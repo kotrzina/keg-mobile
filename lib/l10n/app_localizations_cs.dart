@@ -269,4 +269,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get verifyingBond => 'Ověřuji párování...';
+
+  @override
+  String get btDevices => 'Bluetooth zařízení';
+
+  @override
+  String get renameDevice => 'Přejmenovat zařízení';
+
+  @override
+  String get deviceNameHint => 'Zadejte název zařízení';
+
+  @override
+  String get deviceNameRequired => 'Název zařízení je povinný';
+
+  @override
+  String get deviceRenameFailed => 'Nepodařilo se přejmenovat zařízení';
 }
