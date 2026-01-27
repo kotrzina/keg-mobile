@@ -565,6 +565,12 @@ abstract class AppLocalizations {
   /// In cs, this message translates to:
   /// **'Nepodařilo se obnovit data banky'**
   String get failedToRefreshBank;
+
+  /// Verifying bond message
+  ///
+  /// In cs, this message translates to:
+  /// **'Ověřuji párování...'**
+  String get verifyingBond;
 }
 
 class _AppLocalizationsDelegate

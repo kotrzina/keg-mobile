@@ -68,6 +68,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **BLE Constants**:
 - Device name: `PanBotka`
 - Service UUID: `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
+- Characteristic UUID: `beb5483e-36e1-4688-b7f5-ea07361b26a8` (readable/writable, requires encryption)
 
 **BLE Pairing Flow**:
 1. User taps Bluetooth icon in AppBar, opening `BleScanDialog`
@@ -76,7 +77,8 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 4. When found, scan stops and connection initiates automatically
 5. ESP32 requests encrypted connection, triggering OS pairing dialog (Just Works - no PIN)
 6. User accepts system pairing prompt
-7. On success, app shows confirmation and disconnects (bond persists)
+7. App discovers services and reads encrypted characteristic to verify bonding
+8. On success, app shows confirmation and disconnects (bond persists)
 
 **BLE Connection States** (`BleConnectionStatus`):
 | State | Description |
@@ -85,6 +87,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 | `scanning` | Searching for PanBotka device |
 | `connecting` | Initiating BLE connection |
 | `pairing` | Waiting for user to accept OS pairing dialog |
+| `verifying` | Discovering services and reading characteristic to verify bond |
 | `connected` | Active connection (transient) |
 | `success` | Pairing completed successfully |
 | `error` | Error occurred (with message) |

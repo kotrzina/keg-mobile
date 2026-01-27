@@ -266,4 +266,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get failedToRefreshBank => 'Nepodařilo se obnovit data banky';
+
+  @override
+  String get verifyingBond => 'Ověřuji párování...';
 }

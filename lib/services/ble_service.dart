@@ -5,6 +5,7 @@ class BleService {
   static const Duration scanTimeout = Duration(seconds: 10);
   static const String targetDeviceName = 'PanBotka';
   static const String serviceUuid = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+  static const String characteristicUuid = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
 
   StreamSubscription<List<ScanResult>>? _scanSubscription;
   StreamSubscription<BluetoothConnectionState>? _connectionSubscription;
@@ -109,6 +110,33 @@ class BleService {
     await _connectionSubscription?.cancel();
     _connectionSubscription = null;
     await device.disconnect();
+  }
+
+  /// Discovers services and attempts to read the characteristic.
+  /// Returns the characteristic value if successful (confirms bonding worked),
+  /// or null if the characteristic couldn't be read.
+  Future<String?> discoverAndReadCharacteristic(BluetoothDevice device) async {
+    try {
+      final services = await device.discoverServices();
+
+      for (final service in services) {
+        if (service.uuid.toString().toLowerCase() == serviceUuid.toLowerCase()) {
+          for (final characteristic in service.characteristics) {
+            if (characteristic.uuid.toString().toLowerCase() ==
+                characteristicUuid.toLowerCase()) {
+              // Reading this characteristic requires encryption,
+              // so success confirms bonding worked
+              final value = await characteristic.read();
+              return String.fromCharCodes(value);
+            }
+          }
+        }
+      }
+      return null;
+    } catch (e) {
+      // Read failure could mean bonding didn't complete or encryption failed
+      return null;
+    }
   }
 
   void dispose() {

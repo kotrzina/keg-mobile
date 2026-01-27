@@ -264,4 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToRefreshBank => 'Failed to refresh bank data';
+
+  @override
+  String get verifyingBond => 'Verifying pairing...';
 }

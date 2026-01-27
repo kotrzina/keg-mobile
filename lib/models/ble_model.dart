@@ -5,6 +5,7 @@ enum BleConnectionStatus {
   scanning,
   connecting,
   pairing,
+  verifying,
   connected,
   success,
   error,

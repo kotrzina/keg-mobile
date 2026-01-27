@@ -43,6 +43,8 @@ class BleScanDialog extends ConsumerWidget {
         return _buildLoadingState(l10n.connecting);
       case BleConnectionStatus.pairing:
         return _buildPairingState(l10n);
+      case BleConnectionStatus.verifying:
+        return _buildLoadingState(l10n.verifyingBond);
       case BleConnectionStatus.connected:
         return _buildLoadingState(l10n.connected);
       case BleConnectionStatus.success:
@@ -246,6 +248,7 @@ class BleScanDialog extends ConsumerWidget {
         ];
       case BleConnectionStatus.connecting:
       case BleConnectionStatus.pairing:
+      case BleConnectionStatus.verifying:
       case BleConnectionStatus.connected:
         return [
           TextButton(

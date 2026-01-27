@@ -77,5 +77,6 @@
   "invalidAmount": "Please enter a valid amount",
   "amountDisplay": "{amount} Kč",
   "refreshBank": "Refresh bank data",
-  "failedToRefreshBank": "Failed to refresh bank data"
+  "failedToRefreshBank": "Failed to refresh bank data",
+  "verifyingBond": "Verifying pairing..."
 }

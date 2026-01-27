@@ -344,5 +344,9 @@
   "failedToRefreshBank": "Nepodařilo se obnovit data banky",
   "@failedToRefreshBank": {
     "description": "Error message when bank refresh fails"
+  },
+  "verifyingBond": "Ověřuji párování...",
+  "@verifyingBond": {
+    "description": "Verifying bond message"
   }
 }
