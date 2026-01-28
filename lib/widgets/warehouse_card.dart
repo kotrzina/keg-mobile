@@ -57,6 +57,7 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
     final isAuthenticated = authState.isValidated;
+    const accentColor = Color(0xFFF59E0B);
 
     return Card(
       child: Padding(
@@ -66,17 +67,9 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.warehouse_rounded,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                const Text(
+                  '📦',
+                  style: TextStyle(fontSize: 24),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -86,11 +79,19 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
                       ),
                 ),
                 const Spacer(),
-                Text(
-                  l10n.beersCount(widget.totalBeers),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    l10n.beersCount(widget.totalBeers),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: accentColor,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -108,7 +109,7 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
                     ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
@@ -176,21 +177,35 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
     required IconData icon,
     required VoidCallback? onPressed,
   }) {
-    return SizedBox(
-      width: 32,
-      height: 32,
-      child: IconButton.filled(
-        padding: EdgeInsets.zero,
-        iconSize: 18,
-        onPressed: onPressed,
-        icon: Icon(icon),
-        style: IconButton.styleFrom(
-          backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-          foregroundColor: Theme.of(context).colorScheme.primary,
-          disabledBackgroundColor:
-              Theme.of(context).colorScheme.surfaceContainerHighest,
-          disabledForegroundColor:
-              Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+    const accentColor = Color(0xFFF59E0B);
+    final isDisabled = onPressed == null;
+
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: isDisabled
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : accentColor,
+          shape: BoxShape.circle,
+          boxShadow: isDisabled
+              ? null
+              : [
+                  BoxShadow(
+                    color: accentColor.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+        ),
+        child: Icon(
+          icon,
+          size: 20,
+          color: isDisabled
+              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)
+              : Colors.white,
         ),
       ),
     );

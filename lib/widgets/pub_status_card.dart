@@ -11,8 +11,11 @@ class PubStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isOpen = status.isOpen;
-    final color = isOpen ? const Color(0xFF00C853) : const Color(0xFFFF3B30);
-    final bgColor = isOpen ? const Color(0xFF00C853) : const Color(0xFFFF3B30);
+
+    // Use theme colors for open/closed states
+    final color = isOpen
+        ? const Color(0xFF10B981)  // Green for open
+        : const Color(0xFFEF4444); // Red for closed
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -22,33 +25,26 @@ class PubStatusCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              bgColor.withValues(alpha:0.15),
-              bgColor.withValues(alpha:0.05),
+              color.withValues(alpha: 0.15),
+              color.withValues(alpha: 0.05),
             ],
           ),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
-          child: Column(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha:0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isOpen ? Icons.local_bar_rounded : Icons.lock_rounded,
-                  size: 48,
-                  color: color,
-                ),
+              Text(
+                isOpen ? '🍺' : '😴',
+                style: const TextStyle(fontSize: 40),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(width: 16),
               Text(
                 isOpen ? l10n.open : l10n.closed,
                 style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
                   color: color,
                   letterSpacing: 2,
                 ),

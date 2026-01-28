@@ -47,7 +47,7 @@ class _BankCardState extends ConsumerState<BankCard> {
             autofocus: true,
             decoration: InputDecoration(
               hintText: l10n.amountHint,
-              suffixText: 'Kč',
+              suffixText: 'Kc',
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -188,8 +188,8 @@ class _BankCardState extends ConsumerState<BankCard> {
       decimalDigits: 0,
     );
     final dateFormat = DateFormat('d.M.');
-    const greenColor = Color(0xFF00C853);
-    const redColor = Color(0xFFFF3B30);
+    const greenColor = Color(0xFF10B981);
+    const redColor = Color(0xFFEF4444);
 
     return Card(
       child: Padding(
@@ -199,17 +199,9 @@ class _BankCardState extends ConsumerState<BankCard> {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.account_balance_rounded,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                const Text(
+                  '🏦',
+                  style: TextStyle(fontSize: 24),
                 ),
                 if (isAuthenticated) ...[
                   const SizedBox(width: 8),
@@ -250,15 +242,15 @@ class _BankCardState extends ConsumerState<BankCard> {
                 ],
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: greenColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     currencyFormat.format(widget.balance.balance),
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: greenColor,
                     ),
@@ -267,85 +259,75 @@ class _BankCardState extends ConsumerState<BankCard> {
               ],
             ),
             if (widget.transactions.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Text(
                 l10n.recentTransactions,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
               const SizedBox(height: 12),
               ..._sortedTransactions.map((transaction) {
-                      final isPositive = transaction.amount >= 0;
-                      final color = isPositive ? greenColor : redColor;
+                final isPositive = transaction.amount >= 0;
+                final color = isPositive ? greenColor : redColor;
+                final emoji = isPositive ? '💰' : '💸';
 
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest
-                              .withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        emoji,
+                        style: const TextStyle(fontSize: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.12),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                isPositive
-                                    ? Icons.arrow_downward_rounded
-                                    : Icons.arrow_upward_rounded,
-                                size: 14,
-                                color: color,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    transaction.accountName.isNotEmpty
-                                        ? transaction.accountName
-                                        : transaction.recipientMessage,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      color: Theme.of(context).colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  if (transaction.date != null)
-                                    Text(
-                                      dateFormat.format(transaction.date!),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
                             Text(
-                              '${isPositive ? '+' : ''}${currencyFormat.format(transaction.amount)}',
+                              transaction.accountName.isNotEmpty
+                                  ? transaction.accountName
+                                  : transaction.recipientMessage,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: color,
+                                fontWeight: FontWeight.w500,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
+                            if (transaction.date != null)
+                              Text(
+                                dateFormat.format(transaction.date!),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
                           ],
                         ),
-                      );
+                      ),
+                      Text(
+                        '${isPositive ? '+' : ''}${currencyFormat.format(transaction.amount)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
               }),
             ],
           ],

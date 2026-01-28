@@ -56,7 +56,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: Colors.red,
+            backgroundColor: const Color(0xFFEF4444),
           ),
         );
       }
@@ -88,9 +88,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.aiChat,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              '🤖',
+              style: TextStyle(fontSize: 24),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              l10n.aiChat,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
         ),
         actions: [
           IconButton(
@@ -129,17 +139,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.chat_bubble_outline_rounded,
-              size: 64,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          const Text(
+            '🤖',
+            style: TextStyle(fontSize: 72),
           ),
           const SizedBox(height: 24),
           Text(
@@ -162,6 +164,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Widget _buildMessageBubble(ChatMessage message) {
     final isUser = message.isFromUser;
+    const userColor = Color(0xFFF59E0B);
+
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -172,7 +176,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         decoration: BoxDecoration(
           color: isUser
-              ? Theme.of(context).colorScheme.primary
+              ? userColor
               : Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(20),
@@ -180,6 +184,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             bottomLeft: Radius.circular(isUser ? 20 : 4),
             bottomRight: Radius.circular(isUser ? 4 : 20),
           ),
+          boxShadow: isUser
+              ? [
+                  BoxShadow(
+                    color: userColor.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           message.text,
@@ -244,6 +257,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildInputBar(bool isLoading, AppLocalizations l10n) {
+    const accentColor = Color(0xFFF59E0B);
+
     return Container(
       padding: EdgeInsets.only(
         left: 16,
@@ -287,8 +302,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           const SizedBox(width: 12),
           Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary,
+              color: accentColor,
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: accentColor.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: IconButton(
               onPressed: isLoading ? null : _sendMessage,

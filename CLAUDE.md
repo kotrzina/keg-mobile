@@ -31,17 +31,64 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **API Structure Note**: All data is nested under `scale` in the API response. The `DashboardData` class provides convenience getters (`pub`, `warehouse`, `bankBalance`, `bankTransactions`, `btDevices`) for cleaner access.
 
 **Dashboard Layout** (in order):
-1. `PubStatusCard` - Open/closed status with icon (no times displayed)
-2. `BeerLevelCard` - Beers remaining with progress bar and active keg selector (no total count shown, authenticated users only)
+1. `PubStatusCard` - Open/closed status with emoji (🍺/😴)
+2. `BeerLevelCard` - Beers remaining with animated progress bar and active keg selector (authenticated users only)
 3. `BtDevicesCard` - Bluetooth devices detected by backend, with user's own presence row at top when in pub (authenticated users only)
-4. `BankCard` - Bank balance and recent transactions (authenticated users only, all transactions rendered without scrolling)
+4. `BankCard` - Bank balance and recent transactions (authenticated users only)
 5. `WarehouseCard` - Keg inventory with full-width rows per keg size (authenticated users only)
+
+## UI Design
+
+**Color Palette**:
+| Purpose | Light Mode | Dark Mode |
+|---------|------------|-----------|
+| Primary (amber) | `#F59E0B` | `#FBBF24` |
+| Secondary (green) | `#10B981` | `#34D399` |
+| Tertiary (blue) | `#0EA5E9` | `#38BDF8` |
+| Error (red) | `#EF4444` | `#F87171` |
+| Background | `#FAFAF9` | `#0C0A09` |
+| Surface (cards) | `#FFFFFF` | `#1C1917` |
+| On Surface | `#1C1917` | `#FAFAF9` |
+| On Surface Variant | `#57534E` | `#D6D3D1` |
+
+**Card Styling**:
+- Border radius: 20px
+- Subtle border: 1px with 0.08 opacity
+- No elevation (flat design)
+- Content rows: 16px border radius
+
+**Emoji Usage**:
+| Location | Emoji | Purpose |
+|----------|-------|---------|
+| Pub Open | 🍺 | Status indicator |
+| Pub Closed | 😴 | Status indicator |
+| Beer Level | 🍻 | Card header |
+| Low Stock | ⚠️ | Warning indicator |
+| BT Devices | 👥 | Card header |
+| User in Pub | 👋 | Presence indicator |
+| Known Device | ✅ | Device status |
+| Unknown Device | ❓ | Device status |
+| Bank | 🏦 | Card header |
+| Money In | 💰 | Transaction type |
+| Money Out | 💸 | Transaction type |
+| Warehouse | 📦 | Card header |
+| Chat | 🤖 | AppBar and empty state |
+| BLE Found | ✅ | Pairing dialog |
+| BLE Pairing | 📱 | Pairing dialog |
+| BLE Bonded | 🔗 | Pairing dialog |
+| BLE Error | ❌ | Pairing dialog |
+
+**Animations**:
+- Progress bar: 300ms width animation with `Curves.easeOutCubic`
+- Last seen colors: green (<1min), amber (<5min), gray (older)
 
 **BeerLevelCard Progress Bar**:
 - Progress calculated as `beersLeft / (activeKeg * 2)` where activeKeg is in liters
 - Each liter = 2 beers (0.5L per beer), so a 10L keg holds 20 beers
 - Uses `LayoutBuilder` to get explicit width constraints for proper rendering
-- Gradient fill: orange when low stock, yellow/amber otherwise
+- Gradient fill: red when low stock, amber otherwise
+- 16px height with 8px border radius and subtle glow shadow
+- Animated width changes over 300ms with `Curves.easeOutCubic`
 
 **Scale Data Notes**:
 - Weight from API is in grams, displayed in kg (divided by 1000, formatted to 2 decimals e.g. "24.35 kg")
@@ -175,12 +222,13 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 **Bluetooth Devices**:
 - `BtDevicesCard` displays nearby Bluetooth devices detected by the backend
-- Header shows last sync time with relative format (e.g., "5m ago") via `btDevicesLastOk` from API
-- User's own presence row shown at top when in pub (Android only, green highlighted row with nickname editing)
-- Known devices (paired/recognized) shown with green checkmark icon
-- Unknown devices collapsed in `ExpansionTile` with count badge (e.g., "Unknown (3)")
+- Header shows 👥 emoji with device count badge (blue themed)
+- User's own presence row shown at top when in pub (Android only, 👋 emoji, green highlighted row with glow border)
+- Known devices shown with ✅ emoji prefix
+- Unknown devices collapsed in `ExpansionTile` with ❓ emoji prefix
 - Each row displays: device name and time since last seen (live updating every second)
 - Last seen format: two highest time units (e.g., "2m14s", "1h23m", "3d12h")
+- Last seen color-coded: green (<1min), amber (<5min), gray (older)
 - `_LiveLastSeen` widget uses Timer to update display every second
 - Tap on any device (when authenticated) to rename it via dialog
 - Uses `PUT /api/device/rename` endpoint to update device names

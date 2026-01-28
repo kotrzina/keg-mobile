@@ -27,6 +27,17 @@ String _formatLastSeen(Duration duration) {
   }
 }
 
+/// Get color based on last seen duration
+Color _getLastSeenColor(Duration duration, BuildContext context) {
+  if (duration.inSeconds < 60) {
+    return const Color(0xFF10B981); // Green - very recent
+  } else if (duration.inMinutes < 5) {
+    return const Color(0xFFF59E0B); // Amber - recent
+  } else {
+    return Theme.of(context).colorScheme.onSurfaceVariant; // Gray - old
+  }
+}
+
 class BtDevicesCard extends ConsumerWidget {
   final List<BtDevice> devices;
   final DateTime? lastOk;
@@ -36,18 +47,6 @@ class BtDevicesCard extends ConsumerWidget {
     required this.devices,
     this.lastOk,
   });
-
-  String _formatDuration(Duration duration) {
-    if (duration.inSeconds < 60) {
-      return '${duration.inSeconds}s';
-    } else if (duration.inMinutes < 60) {
-      return '${duration.inMinutes}m';
-    } else if (duration.inHours < 24) {
-      return '${duration.inHours}h';
-    } else {
-      return '${duration.inDays}d';
-    }
-  }
 
   void _showRenameDialog(BuildContext context, WidgetRef ref, BtDevice device) {
     final l10n = AppLocalizations.of(context)!;
@@ -87,17 +86,9 @@ class BtDevicesCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.bluetooth_rounded,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                const Text(
+                  '👥',
+                  style: TextStyle(fontSize: 24),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -107,11 +98,19 @@ class BtDevicesCard extends ConsumerWidget {
                       ),
                 ),
                 const Spacer(),
-                Text(
-                  '${devices.length}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${devices.length}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF0EA5E9),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -142,11 +141,20 @@ class BtDevicesCard extends ConsumerWidget {
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: EdgeInsets.zero,
-                  title: Text(
-                    l10n.unknownDevices(unknownDevices.length),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                  title: Row(
+                    children: [
+                      const Text(
+                        '❓',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.unknownDevices(unknownDevices.length),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
                   ),
                   children: unknownDevices
                       .map((device) => _buildDeviceRow(
@@ -183,16 +191,13 @@ class BtDevicesCard extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
-              Icon(
-                device.known ? Icons.check_circle_rounded : Icons.device_unknown_rounded,
-                size: 20,
-                color: device.known
-                    ? Colors.green
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              Text(
+                device.known ? '✅' : '❓',
+                style: const TextStyle(fontSize: 16),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -268,6 +273,7 @@ class _UserPresenceRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final hasNickname = nickname != null && nickname!.isNotEmpty;
+    const greenColor = Color(0xFF10B981);
 
     return GestureDetector(
       onTap: () => _showNicknameDialog(context, ref),
@@ -275,19 +281,25 @@ class _UserPresenceRow extends ConsumerWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.green.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
+          color: greenColor.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.green.withValues(alpha: 0.3),
-            width: 1,
+            color: greenColor.withValues(alpha: 0.3),
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: greenColor.withValues(alpha: 0.15),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.location_on,
-              size: 20,
-              color: Colors.green,
+            const Text(
+              '👋',
+              style: TextStyle(fontSize: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -297,8 +309,8 @@ class _UserPresenceRow extends ConsumerWidget {
                   Text(
                     l10n.presenceInPub,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.green,
-                      fontWeight: FontWeight.w500,
+                      color: greenColor,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -457,12 +469,14 @@ class _LiveLastSeenState extends State<_LiveLastSeen> {
   @override
   Widget build(BuildContext context) {
     final duration = DateTime.now().difference(widget.lastSeen);
+    final color = _getLastSeenColor(duration, context);
+
     return Text(
       _formatLastSeen(duration),
       style: TextStyle(
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w500,
         fontSize: 12,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        color: color,
       ),
     );
   }

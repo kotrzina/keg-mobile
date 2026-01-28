@@ -14,9 +14,57 @@ class BeerLevelCard extends ConsumerStatefulWidget {
   ConsumerState<BeerLevelCard> createState() => _BeerLevelCardState();
 }
 
-class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
+class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
+    with SingleTickerProviderStateMixin {
   static const List<int> _kegSizes = [0, 10, 15, 20, 30, 50];
   bool _isLoading = false;
+  late AnimationController _progressAnimationController;
+  late Animation<double> _progressAnimation;
+  double _previousProgress = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _progressAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _progressAnimation = Tween<double>(begin: 0, end: 0).animate(
+      CurvedAnimation(
+        parent: _progressAnimationController,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _progressAnimationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(BeerLevelCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final kegCapacity = widget.scale.activeKeg * 2;
+    final newProgress = kegCapacity > 0
+        ? (widget.scale.beersLeft / kegCapacity).clamp(0.0, 1.0)
+        : 0.0;
+
+    if (newProgress != _previousProgress) {
+      _progressAnimation = Tween<double>(
+        begin: _previousProgress,
+        end: newProgress,
+      ).animate(
+        CurvedAnimation(
+          parent: _progressAnimationController,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+      _progressAnimationController.forward(from: 0);
+      _previousProgress = newProgress;
+    }
+  }
 
   Future<void> _setActiveKeg(int keg) async {
     setState(() => _isLoading = true);
@@ -87,8 +135,23 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
         ? (widget.scale.beersLeft / kegCapacity).clamp(0.0, 1.0)
         : 0.0;
     final isLow = widget.scale.isLow;
-    final accentColor =
-        isLow ? const Color(0xFFFF9500) : const Color(0xFFFFB300);
+
+    // Amber/orange colors for beer theme
+    const normalColor = Color(0xFFF59E0B);
+    const lowColor = Color(0xFFEF4444);
+    final accentColor = isLow ? lowColor : normalColor;
+
+    // Initialize progress animation on first build
+    if (_previousProgress == 0.0 && progress > 0) {
+      _previousProgress = progress;
+      _progressAnimation = Tween<double>(begin: 0, end: progress).animate(
+        CurvedAnimation(
+          parent: _progressAnimationController,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+      _progressAnimationController.forward();
+    }
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -99,8 +162,8 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    const Color(0xFFFF9500).withValues(alpha: 0.12),
-                    const Color(0xFFFF9500).withValues(alpha: 0.04),
+                    lowColor.withValues(alpha: 0.12),
+                    lowColor.withValues(alpha: 0.04),
                   ],
                 ),
               )
@@ -112,19 +175,11 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.sports_bar_rounded,
-                      size: 28,
-                      color: accentColor,
-                    ),
+                  const Text(
+                    '🍻',
+                    style: TextStyle(fontSize: 32),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   Text(
                     '${widget.scale.beersLeft}',
                     style: TextStyle(
@@ -134,49 +189,72 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n.beersLeft(widget.scale.beersLeft),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      height: 1.2,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (isLow)
+                        const Text(
+                          '⚠️',
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      Text(
+                        l10n.beersLeft(widget.scale.beersLeft),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               const SizedBox(height: 20),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  return Container(
-                    height: 12,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: constraints.maxWidth * progress,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: isLow
-                                    ? [
-                                        const Color(0xFFFF9500),
-                                        const Color(0xFFFF6D00)
-                                      ]
-                                    : [
-                                        const Color(0xFFFFB300),
-                                        const Color(0xFFFFC107)
-                                      ],
+                  return AnimatedBuilder(
+                    animation: _progressAnimation,
+                    builder: (context, child) {
+                      final animatedProgress = _progressAnimation.value;
+                      return Container(
+                        height: 16,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: constraints.maxWidth * animatedProgress,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: isLow
+                                        ? [
+                                            const Color(0xFFF87171),
+                                            const Color(0xFFEF4444)
+                                          ]
+                                        : [
+                                            const Color(0xFFFBBF24),
+                                            const Color(0xFFF59E0B)
+                                          ],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: accentColor.withValues(alpha: 0.4),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),
@@ -188,7 +266,7 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard> {
                       horizontal: 20, vertical: 12),
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
