@@ -1,14 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ble_model.dart';
 import '../providers/ble_provider.dart';
+import '../services/ble_service.dart';
 
-class BleScanDialog extends ConsumerWidget {
+class BleScanDialog extends ConsumerStatefulWidget {
   const BleScanDialog({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BleScanDialog> createState() => _BleScanDialogState();
+}
+
+class _BleScanDialogState extends ConsumerState<BleScanDialog> {
+  bool _canShowResult = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Reset state and start scan when dialog opens
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      ref.read(bleProvider.notifier).reset();
+      ref.read(bleProvider.notifier).scanForDevice();
+      // Wait minimum time before showing results (prevents immediate error flash)
+      await Future.delayed(const Duration(seconds: 2));
+      if (mounted) {
+        setState(() => _canShowResult = true);
+      }
+    });
+  }
+
+  void _startPairing() {
+    HapticFeedback.heavyImpact();
+    ref.read(bleProvider.notifier).startPairing();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final bleState = ref.watch(bleProvider);
 
@@ -34,57 +63,52 @@ class BleScanDialog extends ConsumerWidget {
   }
 
   Widget _buildContent(BleState state, AppLocalizations l10n) {
+    // Show loading until minimum scan time has passed
+    if (!_canShowResult) {
+      return _buildLoadingState(l10n.searchingForDevice);
+    }
+
     switch (state.status) {
       case BleConnectionStatus.disconnected:
-        return _buildIdleState(l10n);
       case BleConnectionStatus.scanning:
         return _buildLoadingState(l10n.searchingForDevice);
+      case BleConnectionStatus.deviceFound:
+        return _buildDeviceFoundState(l10n);
+      case BleConnectionStatus.alreadyBonded:
+        return _buildAlreadyBondedState(l10n);
       case BleConnectionStatus.connecting:
         return _buildLoadingState(l10n.connecting);
       case BleConnectionStatus.pairing:
         return _buildPairingState(l10n);
-      case BleConnectionStatus.verifying:
-        return _buildLoadingState(l10n.verifyingBond);
-      case BleConnectionStatus.connected:
-        return _buildLoadingState(l10n.connected);
-      case BleConnectionStatus.success:
-        return _buildSuccessState(l10n);
       case BleConnectionStatus.error:
         return _buildErrorState(state.errorMessage ?? l10n.errorOccurred);
     }
   }
 
-  Widget _buildIdleState(AppLocalizations l10n) {
+  Widget _buildDeviceFoundState(AppLocalizations l10n) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.blue.shade50,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.bluetooth,
-            size: 48,
-            color: Colors.blue.shade700,
+        GestureDetector(
+          onTap: _startPairing,
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.bluetooth,
+              size: 48,
+              color: Colors.green.shade700,
+            ),
           ),
         ),
         const SizedBox(height: 20),
         Text(
-          l10n.pairDeviceInstructions,
+          l10n.tapToStartPairing,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 14),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.needToBeInPub,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey.shade600,
-            fontStyle: FontStyle.italic,
-          ),
         ),
       ],
     );
@@ -147,35 +171,39 @@ class BleScanDialog extends ConsumerWidget {
     );
   }
 
-  Widget _buildSuccessState(AppLocalizations l10n) {
+  Widget _buildAlreadyBondedState(AppLocalizations l10n) {
+    final infoText = BleService.isApplePlatform
+        ? l10n.deviceAlreadyPairedInfoApple
+        : l10n.deviceAlreadyPairedInfo;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.green.shade50,
+            color: Colors.blue.shade50,
             shape: BoxShape.circle,
           ),
           child: Icon(
-            Icons.check_circle,
+            Icons.bluetooth_connected,
             size: 48,
-            color: Colors.green.shade700,
+            color: Colors.blue.shade700,
           ),
         ),
         const SizedBox(height: 20),
         Text(
-          l10n.pairingSuccessful,
+          l10n.deviceAlreadyPaired,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Colors.green,
+            color: Colors.blue.shade700,
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          l10n.devicePaired,
+          infoText,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 13,
@@ -221,35 +249,39 @@ class BleScanDialog extends ConsumerWidget {
     BleState state,
     AppLocalizations l10n,
   ) {
+    // Only show cancel during initial scan period
+    if (!_canShowResult) {
+      final notifier = ref.read(bleProvider.notifier);
+      return [
+        TextButton(
+          onPressed: () {
+            notifier.stopScan();
+            notifier.reset();
+            Navigator.pop(context);
+          },
+          child: Text(l10n.cancel),
+        ),
+      ];
+    }
+
     final notifier = ref.read(bleProvider.notifier);
 
     switch (state.status) {
       case BleConnectionStatus.disconnected:
-        return [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton.icon(
-            onPressed: () => notifier.startScan(),
-            icon: const Icon(Icons.bluetooth_searching),
-            label: Text(l10n.pairDevice),
-          ),
-        ];
       case BleConnectionStatus.scanning:
         return [
           TextButton(
             onPressed: () {
               notifier.stopScan();
+              notifier.reset();
               Navigator.pop(context);
             },
             child: Text(l10n.cancel),
           ),
         ];
+      case BleConnectionStatus.deviceFound:
+        return [];
       case BleConnectionStatus.connecting:
-      case BleConnectionStatus.pairing:
-      case BleConnectionStatus.verifying:
-      case BleConnectionStatus.connected:
         return [
           TextButton(
             onPressed: () {
@@ -260,15 +292,22 @@ class BleScanDialog extends ConsumerWidget {
             child: Text(l10n.cancel),
           ),
         ];
-      case BleConnectionStatus.success:
+      case BleConnectionStatus.pairing:
+      case BleConnectionStatus.alreadyBonded:
         return [
           ElevatedButton(
             onPressed: () {
+              notifier.disconnect();
               notifier.reset();
               Navigator.pop(context);
             },
             child: Text(l10n.done),
           ),
+          if (BleService.isAndroid && state.status == BleConnectionStatus.alreadyBonded)
+            TextButton(
+              onPressed: () => notifier.forgetAndRepair(),
+              child: Text(l10n.forgetAndRepair),
+            ),
         ];
       case BleConnectionStatus.error:
         return [
@@ -282,7 +321,7 @@ class BleScanDialog extends ConsumerWidget {
           ElevatedButton.icon(
             onPressed: () {
               notifier.reset();
-              notifier.startScan();
+              notifier.scanForDevice();
             },
             icon: const Icon(Icons.refresh),
             label: Text(l10n.retry),

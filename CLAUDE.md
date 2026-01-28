@@ -62,9 +62,9 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **BLE Connectivity**:
 - `BleService` wraps `flutter_blue_plus` for scanning and connecting to BLE devices
 - `BleNotifier` (StateNotifier) manages connection state with `bleProvider`
-- Target device: "PanBotka" (ESP32) - auto-connects when discovered during scan
+- Target device: "PanBotka" (ESP32)
 - 10-second scan timeout
-- UI: Bluetooth icon in AppBar only visible when device is nearby, opens `BleScanDialog` for pairing
+- UI: Bluetooth icon always visible in AppBar (authenticated users only), opens `BleScanDialog` for pairing
 
 **BLE Constants**:
 - Device name: `PanBotka`
@@ -73,24 +73,23 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 **BLE Pairing Flow**:
 1. User taps Bluetooth icon in AppBar, opening `BleScanDialog`
-2. User taps "Pair Device" button to start scanning
+2. Dialog immediately starts scanning (shows "Searching..." for minimum 2 seconds)
 3. App scans for devices matching name "PanBotka" OR advertising the service UUID
-4. When found, scan stops and connection initiates automatically
-5. ESP32 requests encrypted connection, triggering OS pairing dialog (Just Works - no PIN)
-6. User accepts system pairing prompt
-7. App discovers services and reads encrypted characteristic to verify bonding
-8. On success, app shows confirmation and disconnects (bond persists)
+4. If device found → shows green icon with "tap to pair" prompt
+5. If not found after timeout → shows error with retry button
+6. User taps to pair → app connects and reads encrypted characteristic (triggers OS pairing dialog)
+7. Dialog shows "Accept pairing request" info with Done button
+8. User accepts OS pairing prompt and taps Done to dismiss dialog
 
 **BLE Connection States** (`BleConnectionStatus`):
 | State | Description |
 |-------|-------------|
 | `disconnected` | Idle, ready to scan |
 | `scanning` | Searching for PanBotka device |
+| `deviceFound` | Device discovered, waiting for user to initiate pairing |
+| `alreadyBonded` | Device is already paired (Android only) |
 | `connecting` | Initiating BLE connection |
-| `pairing` | Waiting for user to accept OS pairing dialog |
-| `verifying` | Discovering services and reading characteristic to verify bond |
-| `connected` | Active connection (transient) |
-| `success` | Pairing completed successfully |
+| `pairing` | Connected, waiting for user to accept OS pairing dialog |
 | `error` | Error occurred (with message) |
 
 **BLE Error Messages**:
@@ -103,28 +102,19 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 | Bluetooth unavailable | "Bluetooth is not available" |
 | Device not found | "PanBotka device not found. Make sure you're nearby." |
 | Connection failed | "Connection failed. Please try again." |
-| Pairing rejected | "Pairing was cancelled" |
 
 **BLE Files**:
 - `lib/models/ble_model.dart` - `BleConnectionStatus` enum and `BleState` class
 - `lib/services/ble_service.dart` - Low-level BLE operations (scan, connect, disconnect)
-- `lib/providers/ble_provider.dart` - State management with Riverpod
-- `lib/widgets/ble_scan_dialog.dart` - Single-button pairing UI dialog
+- `lib/providers/ble_provider.dart` - State management with Riverpod (`scanForDevice`, `startPairing`)
+- `lib/widgets/ble_scan_dialog.dart` - Auto-scanning pairing dialog with 2-second minimum scan display
 
-**BLE Presence Detection**:
+**BLE Presence Detection** (background, not used for UI visibility):
 - Passive background scanning to detect when PanBotka device is nearby
-- Bluetooth icon in AppBar only appears when device is detected (authenticated users only)
 - 3-second scans every 30 seconds (battery-efficient)
 - Auto-pauses when: app is backgrounded, user is not authenticated, or pairing flow is active
 - Uses `BleService.isTargetDevice()` for consistent device matching
-
-**BLE Presence States** (`PresenceStatus`):
-| State | Description |
-|-------|-------------|
-| `unknown` | Initial state, no scan performed yet |
-| `scanning` | Currently performing presence scan |
-| `detected` | Device found in last scan |
-| `notDetected` | Device not found in last scan |
+- Updates `isBonded` state when device is detected as already bonded
 
 **BLE Presence Files**:
 - `lib/models/ble_presence_model.dart` - `PresenceStatus` enum and `BlePresenceState` class

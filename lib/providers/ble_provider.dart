@@ -19,22 +19,38 @@ class BleNotifier extends StateNotifier<BleState> {
 
   BleNotifier(this._service) : super(const BleState());
 
-  Future<void> startScan() async {
+  Future<void> scanForDevice() async {
     state = state.copyWith(
       status: BleConnectionStatus.scanning,
       discoveredDevices: [],
       clearError: true,
+      clearConnectedDevice: true,
     );
+
+    // On Android, check for existing bonded device first
+    if (BleService.isAndroid) {
+      final bondedDevice = await _service.findBondedPanBotka();
+      if (bondedDevice != null) {
+        state = state.copyWith(
+          status: BleConnectionStatus.alreadyBonded,
+          connectedDevice: bondedDevice,
+        );
+        return;
+      }
+    }
 
     await _service.startScan(
       onResults: (results) {
         state = state.copyWith(discoveredDevices: results);
 
-        // Auto-connect when PanBotka is found
+        // When PanBotka is found, stop scanning and set deviceFound state
         final panBotka = results.where(BleService.isTargetDevice).firstOrNull;
         if (panBotka != null && state.status == BleConnectionStatus.scanning) {
           _service.stopScan();
-          connect(panBotka.device);
+          state = state.copyWith(
+            status: BleConnectionStatus.deviceFound,
+            connectedDevice: panBotka.device,
+          );
         }
       },
       onScanComplete: () {
@@ -55,6 +71,35 @@ class BleNotifier extends StateNotifier<BleState> {
     );
   }
 
+  Future<void> startPairing() async {
+    final device = state.connectedDevice;
+    if (device == null) return;
+    await connect(device);
+  }
+
+  Future<void> forgetAndRepair() async {
+    if (!BleService.isAndroid) return;
+
+    final device = state.connectedDevice;
+    if (device == null) return;
+
+    state = state.copyWith(
+      status: BleConnectionStatus.scanning,
+      clearError: true,
+    );
+
+    final removed = await _service.removeBond(device);
+    if (removed) {
+      // Start fresh pairing
+      connect(device);
+    } else {
+      state = state.copyWith(
+        status: BleConnectionStatus.error,
+        errorMessage: 'Failed to remove existing pairing.',
+      );
+    }
+  }
+
   Future<void> stopScan() async {
     await _service.stopScan();
     if (state.status == BleConnectionStatus.scanning) {
@@ -70,24 +115,18 @@ class BleNotifier extends StateNotifier<BleState> {
 
     await _service.connect(
       device,
-      onConnected: () {
-        // Connection established - now waiting for pairing
+      onConnected: () async {
+        // Connection established - read characteristic to trigger OS pairing dialog
         state = state.copyWith(
           status: BleConnectionStatus.pairing,
           connectedDevice: device,
         );
-        // After a brief moment, check bond state and show success
-        _checkBondAndComplete(device);
+        // This triggers the OS pairing dialog (characteristic requires encryption)
+        await _service.discoverAndReadCharacteristic(device);
       },
       onDisconnected: () {
-        // If we were pairing and got disconnected, user likely rejected pairing
-        if (state.status == BleConnectionStatus.pairing) {
-          state = state.copyWith(
-            status: BleConnectionStatus.error,
-            errorMessage: 'Pairing was cancelled',
-            clearConnectedDevice: true,
-          );
-        } else if (state.status != BleConnectionStatus.success) {
+        // Ignore disconnects while in pairing state - user will dismiss manually
+        if (state.status != BleConnectionStatus.pairing) {
           state = state.copyWith(
             status: BleConnectionStatus.disconnected,
             clearConnectedDevice: true,
@@ -101,48 +140,6 @@ class BleNotifier extends StateNotifier<BleState> {
         );
       },
     );
-  }
-
-  Future<void> _checkBondAndComplete(BluetoothDevice device) async {
-    // Give some time for the pairing dialog to be handled
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (state.status == BleConnectionStatus.pairing) {
-      // Update state to verifying
-      state = state.copyWith(
-        status: BleConnectionStatus.verifying,
-        connectedDevice: device,
-      );
-
-      // Discover services and read characteristic to verify bonding
-      final characteristicValue =
-          await _service.discoverAndReadCharacteristic(device);
-
-      if (characteristicValue != null) {
-        // Successfully read encrypted characteristic - bonding confirmed
-        state = state.copyWith(
-          status: BleConnectionStatus.success,
-          connectedDevice: device,
-        );
-      } else {
-        // Could not verify bonding, but connection succeeded
-        // Still mark as success since the OS pairing may have completed
-        state = state.copyWith(
-          status: BleConnectionStatus.success,
-          connectedDevice: device,
-        );
-      }
-
-      // Disconnect after successful pairing (bond persists)
-      await Future.delayed(const Duration(seconds: 2));
-      if (state.status == BleConnectionStatus.success) {
-        await _service.disconnect(device);
-        state = state.copyWith(
-          status: BleConnectionStatus.disconnected,
-          clearConnectedDevice: true,
-        );
-      }
-    }
   }
 
   Future<void> disconnect() async {

@@ -3,11 +3,10 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 enum BleConnectionStatus {
   disconnected,
   scanning,
+  deviceFound,
+  alreadyBonded,
   connecting,
   pairing,
-  verifying,
-  connected,
-  success,
   error,
 }
 
@@ -41,6 +40,6 @@ class BleState {
     );
   }
 
-  bool get isConnected => status == BleConnectionStatus.connected;
+  bool get isConnected => status == BleConnectionStatus.pairing;
   bool get isScanning => status == BleConnectionStatus.scanning;
 }

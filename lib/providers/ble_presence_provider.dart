@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ble_model.dart';
 import '../models/ble_presence_model.dart';
 import '../services/ble_service.dart';
@@ -22,10 +23,29 @@ class BlePresenceNotifier extends StateNotifier<BlePresenceState> {
 
   static const Duration _scanDuration = Duration(seconds: 3);
   static const Duration _scanInterval = Duration(seconds: 30);
+  static const String _bondedKey = 'ble_panbotka_bonded';
 
   BlePresenceNotifier(this._ref, this._service)
       : super(const BlePresenceState()) {
     _init();
+    _loadCachedBondedState();
+  }
+
+  Future<void> _loadCachedBondedState() async {
+    if (BleService.isApplePlatform) {
+      final prefs = await SharedPreferences.getInstance();
+      final isBonded = prefs.getBool(_bondedKey) ?? false;
+      if (isBonded && mounted) {
+        state = state.copyWith(isBonded: true);
+      }
+    }
+  }
+
+  Future<void> _saveBondedState(bool isBonded) async {
+    if (BleService.isApplePlatform) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_bondedKey, isBonded);
+    }
   }
 
   void _init() {
@@ -52,16 +72,12 @@ class BlePresenceNotifier extends StateNotifier<BlePresenceState> {
     _ref.listen<BleState>(bleProvider, (previous, next) {
       final isPairing = next.status == BleConnectionStatus.scanning ||
           next.status == BleConnectionStatus.connecting ||
-          next.status == BleConnectionStatus.pairing ||
-          next.status == BleConnectionStatus.verifying ||
-          next.status == BleConnectionStatus.connected;
+          next.status == BleConnectionStatus.pairing;
 
       final wasPairing = previous != null &&
           (previous.status == BleConnectionStatus.scanning ||
               previous.status == BleConnectionStatus.connecting ||
-              previous.status == BleConnectionStatus.pairing ||
-              previous.status == BleConnectionStatus.verifying ||
-              previous.status == BleConnectionStatus.connected);
+              previous.status == BleConnectionStatus.pairing);
 
       if (isPairing && !wasPairing) {
         _stopPeriodicScanning();
@@ -72,6 +88,12 @@ class BlePresenceNotifier extends StateNotifier<BlePresenceState> {
             lifecycleState == AppLifecycleState.resumed) {
           _startPeriodicScanning();
         }
+      }
+
+      // Update isBonded when device is already bonded
+      if (next.status == BleConnectionStatus.alreadyBonded) {
+        state = state.copyWith(isBonded: true);
+        _saveBondedState(true);
       }
     });
 
@@ -103,8 +125,7 @@ class BlePresenceNotifier extends StateNotifier<BlePresenceState> {
     // Don't scan if BLE pairing is active
     final bleState = _ref.read(bleProvider);
     if (bleState.status != BleConnectionStatus.disconnected &&
-        bleState.status != BleConnectionStatus.error &&
-        bleState.status != BleConnectionStatus.success) {
+        bleState.status != BleConnectionStatus.error) {
       return;
     }
 
@@ -155,15 +176,29 @@ class BlePresenceNotifier extends StateNotifier<BlePresenceState> {
     if (!mounted) return;
 
     if (deviceFound) {
+      // Check if device is bonded
+      // On Android, we can query bonded devices directly
+      // On Apple platforms, we preserve the cached isBonded state (set when pairing succeeds)
+      bool isBonded;
+      if (BleService.isAndroid) {
+        final bondedDevice = await _service.findBondedPanBotka();
+        isBonded = bondedDevice != null;
+      } else {
+        // Preserve existing isBonded state on Apple platforms
+        isBonded = state.isBonded;
+      }
+
       state = BlePresenceState(
         status: PresenceStatus.detected,
         lastDetectedAt: DateTime.now(),
         rssi: deviceRssi,
+        isBonded: isBonded,
       );
     } else {
       state = state.copyWith(
         status: PresenceStatus.notDetected,
         clearRssi: true,
+        isBonded: false,
       );
     }
   }
