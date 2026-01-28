@@ -196,6 +196,14 @@
   "@pairDeviceInstructions": {
     "description": "Instructions for pairing"
   },
+  "holdToStartPairing": "Přidržte ikonu Bluetooth pro zahájení párování",
+  "@holdToStartPairing": {
+    "description": "Instructions to hold icon to start pairing"
+  },
+  "tapToStartPairing": "Klepněte pro zahájení párování",
+  "@tapToStartPairing": {
+    "description": "Instructions to tap icon to start pairing"
+  },
   "needToBeInPub": "Musíte být v hospodě.",
   "@needToBeInPub": {
     "description": "Info about needing to be in pub"
@@ -349,7 +357,7 @@
   "@verifyingBond": {
     "description": "Verifying bond message"
   },
-  "btDevices": "Bluetooth zařízení",
+  "btDevices": "V hospodě:",
   "@btDevices": {
     "description": "Bluetooth devices card title"
   },
@@ -368,5 +376,39 @@
   "deviceRenameFailed": "Nepodařilo se přejmenovat zařízení",
   "@deviceRenameFailed": {
     "description": "Device rename failed error"
+  },
+  "deviceAlreadyPaired": "Zařízení je již spárováno",
+  "@deviceAlreadyPaired": {
+    "description": "Device already paired title"
+  },
+  "deviceAlreadyPairedInfo": "Vaše zařízení je již spárováno s PanBotka. Pomocí tlačítka níže můžete párování zrušit a znovu spárovat.",
+  "@deviceAlreadyPairedInfo": {
+    "description": "Device already paired info for Android"
+  },
+  "deviceAlreadyPairedInfoApple": "Vaše zařízení je již spárováno s PanBotka. Pro opětovné spárování nejprve v Nastavení > Bluetooth zapomeňte toto zařízení.",
+  "@deviceAlreadyPairedInfoApple": {
+    "description": "Device already paired info for iOS/macOS"
+  },
+  "forgetAndRepair": "Zapomenout a spárovat znovu",
+  "@forgetAndRepair": {
+    "description": "Forget and re-pair button"
+  },
+  "unknownDevices": "Neznámá zařízení ({count})",
+  "@unknownDevices": {
+    "description": "Unknown devices expandable header",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSync": "Poslední sync {time}",
+  "@lastSync": {
+    "description": "Last sync time display",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -153,6 +153,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the button below to search for and pair with your PanBotka device.';
 
   @override
+  String get holdToStartPairing => 'Hold the Bluetooth icon to start pairing';
+
+  @override
+  String get tapToStartPairing => 'Tap to start pairing';
+
+  @override
   String get needToBeInPub => 'You need to be in the pub to pair.';
 
   @override
@@ -269,7 +275,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyingBond => 'Verifying pairing...';
 
   @override
-  String get btDevices => 'Bluetooth Devices';
+  String get btDevices => 'In the pub:';
 
   @override
   String get renameDevice => 'Rename Device';
@@ -282,4 +288,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceRenameFailed => 'Failed to rename device';
+
+  @override
+  String get deviceAlreadyPaired => 'Device already paired';
+
+  @override
+  String get deviceAlreadyPairedInfo =>
+      'Your device is already paired with PanBotka. You can use the button below to forget and re-pair if needed.';
+
+  @override
+  String get deviceAlreadyPairedInfoApple =>
+      'Your device is already paired with PanBotka. To re-pair, go to Settings > Bluetooth and forget the device first.';
+
+  @override
+  String get forgetAndRepair => 'Forget & Re-pair';
+
+  @override
+  String unknownDevices(int count) {
+    return 'Unknown devices ($count)';
+  }
+
+  @override
+  String lastSync(String time) {
+    return 'Last sync $time';
+  }
 }

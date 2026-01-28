@@ -65,6 +65,9 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - Target device: "PanBotka" (ESP32)
 - 10-second scan timeout
 - UI: Bluetooth icon always visible in AppBar (authenticated users only), opens `BleScanDialog` for pairing
+- Platform utilities: `isAndroid`, `isApplePlatform` for platform-specific behavior
+- Bonded device detection: `findBondedPanBotka()` checks Android bonded list, `verifyExistingBond()` tests iOS/macOS pairing via characteristic read
+- Android-only: `removeBond()` allows removing existing bond to re-pair device
 
 **BLE Constants**:
 - Device name: `PanBotka`
@@ -87,7 +90,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 | `disconnected` | Idle, ready to scan |
 | `scanning` | Searching for PanBotka device |
 | `deviceFound` | Device discovered, waiting for user to initiate pairing |
-| `alreadyBonded` | Device is already paired (Android only) |
+| `alreadyBonded` | Device is already paired (detected via bonded list on Android, characteristic read on iOS/macOS) |
 | `connecting` | Initiating BLE connection |
 | `pairing` | Connected, waiting for user to accept OS pairing dialog |
 | `error` | Error occurred (with message) |
@@ -169,15 +172,16 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 **Bluetooth Devices**:
 - `BtDevicesCard` displays nearby Bluetooth devices detected by the backend
+- Header shows last sync time with relative format (e.g., "5m ago") via `btDevicesLastOk` from API
 - Known devices (paired/recognized) shown first with green checkmark icon
-- Unknown devices shown below a divider with unknown device icon
+- Unknown devices collapsed in `ExpansionTile` with count badge (e.g., "Unknown (3)")
 - Each row displays: device name and RSSI signal strength (dBm)
 - Tap on any device (when authenticated) to rename it via dialog
 - Uses `PUT /api/device/rename` endpoint to update device names
 
 **BT Devices Files**:
-- `lib/models/dashboard_model.dart` - `BtDevice` class with `name`, `identityAddress`, `rssi`, `known` fields
-- `lib/widgets/bt_devices_card.dart` - Card widget with rename dialog
+- `lib/models/dashboard_model.dart` - `BtDevice` class with `name`, `identityAddress`, `rssi`, `known` fields; `btDevicesLastOk` timestamp
+- `lib/widgets/bt_devices_card.dart` - Card widget with last sync time, expandable unknown devices, and rename dialog
 
 ## Target Platforms
 

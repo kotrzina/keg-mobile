@@ -350,6 +350,18 @@ abstract class AppLocalizations {
   /// **'Klepnutím na tlačítko níže vyhledáte a spárujete své zařízení PanBotka.'**
   String get pairDeviceInstructions;
 
+  /// Instructions to hold icon to start pairing
+  ///
+  /// In cs, this message translates to:
+  /// **'Přidržte ikonu Bluetooth pro zahájení párování'**
+  String get holdToStartPairing;
+
+  /// Instructions to tap icon to start pairing
+  ///
+  /// In cs, this message translates to:
+  /// **'Klepněte pro zahájení párování'**
+  String get tapToStartPairing;
+
   /// Info about needing to be in pub
   ///
   /// In cs, this message translates to:
@@ -575,7 +587,7 @@ abstract class AppLocalizations {
   /// Bluetooth devices card title
   ///
   /// In cs, this message translates to:
-  /// **'Bluetooth zařízení'**
+  /// **'V hospodě:'**
   String get btDevices;
 
   /// Rename device dialog title
@@ -601,6 +613,42 @@ abstract class AppLocalizations {
   /// In cs, this message translates to:
   /// **'Nepodařilo se přejmenovat zařízení'**
   String get deviceRenameFailed;
+
+  /// Device already paired title
+  ///
+  /// In cs, this message translates to:
+  /// **'Zařízení je již spárováno'**
+  String get deviceAlreadyPaired;
+
+  /// Device already paired info for Android
+  ///
+  /// In cs, this message translates to:
+  /// **'Vaše zařízení je již spárováno s PanBotka. Pomocí tlačítka níže můžete párování zrušit a znovu spárovat.'**
+  String get deviceAlreadyPairedInfo;
+
+  /// Device already paired info for iOS/macOS
+  ///
+  /// In cs, this message translates to:
+  /// **'Vaše zařízení je již spárováno s PanBotka. Pro opětovné spárování nejprve v Nastavení > Bluetooth zapomeňte toto zařízení.'**
+  String get deviceAlreadyPairedInfoApple;
+
+  /// Forget and re-pair button
+  ///
+  /// In cs, this message translates to:
+  /// **'Zapomenout a spárovat znovu'**
+  String get forgetAndRepair;
+
+  /// Unknown devices expandable header
+  ///
+  /// In cs, this message translates to:
+  /// **'Neznámá zařízení ({count})'**
+  String unknownDevices(int count);
+
+  /// Last sync time display
+  ///
+  /// In cs, this message translates to:
+  /// **'Poslední sync {time}'**
+  String lastSync(String time);
 }
 
 class _AppLocalizationsDelegate

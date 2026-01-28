@@ -42,6 +42,8 @@
   "connecting": "Connecting...",
   "connected": "Connected",
   "pairDeviceInstructions": "Tap the button below to search for and pair with your PanBotka device.",
+  "holdToStartPairing": "Hold the Bluetooth icon to start pairing",
+  "tapToStartPairing": "Tap to start pairing",
   "needToBeInPub": "You need to be in the pub to pair.",
   "acceptPairingRequest": "Accept pairing request on your phone",
   "pairingDialogInfo": "A system dialog should appear asking you to pair with PanBotka.",
@@ -79,9 +81,15 @@
   "refreshBank": "Refresh bank data",
   "failedToRefreshBank": "Failed to refresh bank data",
   "verifyingBond": "Verifying pairing...",
-  "btDevices": "Bluetooth Devices",
+  "btDevices": "In the pub:",
   "renameDevice": "Rename Device",
   "deviceNameHint": "Enter device name",
   "deviceNameRequired": "Device name is required",
-  "deviceRenameFailed": "Failed to rename device"
+  "deviceRenameFailed": "Failed to rename device",
+  "deviceAlreadyPaired": "Device already paired",
+  "deviceAlreadyPairedInfo": "Your device is already paired with PanBotka. You can use the button below to forget and re-pair if needed.",
+  "deviceAlreadyPairedInfoApple": "Your device is already paired with PanBotka. To re-pair, go to Settings > Bluetooth and forget the device first.",
+  "forgetAndRepair": "Forget & Re-pair",
+  "unknownDevices": "Unknown devices ({count})",
+  "lastSync": "Last sync {time}"
 }

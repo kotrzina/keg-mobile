@@ -7,11 +7,25 @@ import '../providers/dashboard_provider.dart';
 
 class BtDevicesCard extends ConsumerWidget {
   final List<BtDevice> devices;
+  final DateTime? lastOk;
 
   const BtDevicesCard({
     super.key,
     required this.devices,
+    this.lastOk,
   });
+
+  String _formatDuration(Duration duration) {
+    if (duration.inSeconds < 60) {
+      return '${duration.inSeconds}s';
+    } else if (duration.inMinutes < 60) {
+      return '${duration.inMinutes}m';
+    } else if (duration.inHours < 24) {
+      return '${duration.inHours}h';
+    } else {
+      return '${duration.inDays}d';
+    }
+  }
 
   void _showRenameDialog(BuildContext context, WidgetRef ref, BtDevice device) {
     final l10n = AppLocalizations.of(context)!;
@@ -63,6 +77,15 @@ class BtDevicesCard extends ConsumerWidget {
                       ),
                 ),
                 const Spacer(),
+                if (lastOk != null) ...[
+                  Text(
+                    l10n.lastSync(_formatDuration(DateTime.now().difference(lastOk!))),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Text(
                   '${devices.length}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -80,21 +103,30 @@ class BtDevicesCard extends ConsumerWidget {
                     isAuthenticated,
                   )),
             ],
-            if (knownDevices.isNotEmpty && unknownDevices.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Divider(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+            if (unknownDevices.isNotEmpty) ...[
+              Theme(
+                data: Theme.of(context).copyWith(
+                  dividerColor: Colors.transparent,
+                ),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.unknownDevices(unknownDevices.length),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  children: unknownDevices
+                      .map((device) => _buildDeviceRow(
+                            context,
+                            ref,
+                            device,
+                            isAuthenticated,
+                          ))
+                      .toList(),
                 ),
               ),
-            ],
-            if (unknownDevices.isNotEmpty) ...[
-              ...unknownDevices.map((device) => _buildDeviceRow(
-                    context,
-                    ref,
-                    device,
-                    isAuthenticated,
-                  )),
             ],
           ],
         ),

@@ -91,7 +91,10 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 12),
                       BeerLevelCard(scale: data.scale),
                       const SizedBox(height: 12),
-                      BtDevicesCard(devices: data.btDevices),
+                      BtDevicesCard(
+                        devices: data.btDevices,
+                        lastOk: data.btDevicesLastOk,
+                      ),
                       const SizedBox(height: 12),
                       BankCard(
                         balance: data.bankBalance,

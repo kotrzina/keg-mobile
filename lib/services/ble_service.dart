@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 class BleService {
@@ -154,5 +155,68 @@ class BleService {
     );
 
     return hasTargetName || hasTargetService;
+  }
+
+  /// Platform check helpers
+  static bool get isAndroid => Platform.isAndroid;
+  static bool get isApplePlatform => Platform.isIOS || Platform.isMacOS;
+
+  /// Finds a bonded PanBotka device (Android only).
+  /// Returns the device if found, null otherwise.
+  Future<BluetoothDevice?> findBondedPanBotka() async {
+    if (!isAndroid) return null;
+
+    try {
+      final bondedDevices = await FlutterBluePlus.bondedDevices;
+      for (final device in bondedDevices) {
+        if (device.platformName.contains(targetDeviceName)) {
+          return device;
+        }
+      }
+    } catch (e) {
+      // Ignore errors - just return null
+    }
+    return null;
+  }
+
+  /// Verifies if a device is already bonded by attempting to read the encrypted characteristic.
+  /// Returns true if already bonded (read succeeds without pairing prompt), false otherwise.
+  /// Used on iOS/macOS where we can't query bonded devices directly.
+  Future<bool> verifyExistingBond(BluetoothDevice device) async {
+    try {
+      await device.connect(timeout: const Duration(seconds: 5));
+
+      // Small delay to ensure connection is stable
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      final value = await discoverAndReadCharacteristic(device);
+
+      // Disconnect after check
+      await device.disconnect();
+
+      // If we successfully read the characteristic without a pairing prompt,
+      // the device is already bonded
+      return value != null;
+    } catch (e) {
+      try {
+        await device.disconnect();
+      } catch (_) {}
+      return false;
+    }
+  }
+
+  /// Removes the bond with a device (Android only).
+  /// Returns true if successful, false otherwise.
+  Future<bool> removeBond(BluetoothDevice device) async {
+    if (!isAndroid) return false;
+
+    try {
+      await device.removeBond();
+      // Wait a bit for the bond removal to take effect
+      await Future.delayed(const Duration(milliseconds: 500));
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 }

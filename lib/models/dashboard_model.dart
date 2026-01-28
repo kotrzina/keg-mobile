@@ -21,6 +21,7 @@ class DashboardData {
   BankBalance get bankBalance => scale.bankBalance;
   List<BankTransaction> get bankTransactions => scale.bankTransactions;
   List<BtDevice> get btDevices => scale.btDevices;
+  DateTime? get btDevicesLastOk => scale.btDevicesLastOk;
 }
 
 class ScaleData {
@@ -43,6 +44,7 @@ class ScaleData {
   final BankBalance bankBalance;
   final List<BankTransaction> bankTransactions;
   final List<BtDevice> btDevices;
+  final DateTime? btDevicesLastOk;
 
   ScaleData({
     required this.beersLeft,
@@ -64,6 +66,7 @@ class ScaleData {
     required this.bankBalance,
     required this.bankTransactions,
     required this.btDevices,
+    this.btDevicesLastOk,
   });
 
   factory ScaleData.fromJson(Map<String, dynamic> json) {
@@ -99,6 +102,9 @@ class ScaleData {
       btDevices: (json['bt_devices'] as List<dynamic>? ?? [])
           .map((e) => BtDevice.fromJson(e))
           .toList(),
+      btDevicesLastOk: json['bt_devices_last_ok'] != null
+          ? DateTime.tryParse(json['bt_devices_last_ok'])
+          : null,
     );
   }
 }

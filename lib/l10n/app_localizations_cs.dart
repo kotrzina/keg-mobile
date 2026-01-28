@@ -154,6 +154,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Klepnutím na tlačítko níže vyhledáte a spárujete své zařízení PanBotka.';
 
   @override
+  String get holdToStartPairing =>
+      'Přidržte ikonu Bluetooth pro zahájení párování';
+
+  @override
+  String get tapToStartPairing => 'Klepněte pro zahájení párování';
+
+  @override
   String get needToBeInPub => 'Musíte být v hospodě.';
 
   @override
@@ -271,7 +278,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get verifyingBond => 'Ověřuji párování...';
 
   @override
-  String get btDevices => 'Bluetooth zařízení';
+  String get btDevices => 'V hospodě:';
 
   @override
   String get renameDevice => 'Přejmenovat zařízení';
@@ -284,4 +291,28 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get deviceRenameFailed => 'Nepodařilo se přejmenovat zařízení';
+
+  @override
+  String get deviceAlreadyPaired => 'Zařízení je již spárováno';
+
+  @override
+  String get deviceAlreadyPairedInfo =>
+      'Vaše zařízení je již spárováno s PanBotka. Pomocí tlačítka níže můžete párování zrušit a znovu spárovat.';
+
+  @override
+  String get deviceAlreadyPairedInfoApple =>
+      'Vaše zařízení je již spárováno s PanBotka. Pro opětovné spárování nejprve v Nastavení > Bluetooth zapomeňte toto zařízení.';
+
+  @override
+  String get forgetAndRepair => 'Zapomenout a spárovat znovu';
+
+  @override
+  String unknownDevices(int count) {
+    return 'Neznámá zařízení ($count)';
+  }
+
+  @override
+  String lastSync(String time) {
+    return 'Poslední sync $time';
+  }
 }
