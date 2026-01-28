@@ -1,9 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../models/dashboard_model.dart';
 import '../providers/auth_provider.dart';
 import '../providers/dashboard_provider.dart';
+import '../providers/presence_scan_provider.dart';
+import '../services/presence_scan_service.dart';
+
+/// Format duration with two highest time units (e.g., "2m14s", "1h23m", "3d12h")
+String _formatLastSeen(Duration duration) {
+  final days = duration.inDays;
+  final hours = duration.inHours % 24;
+  final minutes = duration.inMinutes % 60;
+  final seconds = duration.inSeconds % 60;
+
+  if (days > 0) {
+    return '${days}d${hours}h';
+  } else if (hours > 0) {
+    return '${hours}h${minutes}m';
+  } else if (minutes > 0) {
+    return '${minutes}m${seconds}s';
+  } else {
+    return '${seconds}s';
+  }
+}
 
 class BtDevicesCard extends ConsumerWidget {
   final List<BtDevice> devices;
@@ -48,6 +70,12 @@ class BtDevicesCard extends ConsumerWidget {
     final isAuthenticated = authState.isValidated;
     final knownDevices = devices.where((d) => d.known).toList();
     final unknownDevices = devices.where((d) => !d.known).toList();
+
+    // Check if user is in the pub (Android only)
+    final presenceState = PresenceScanService.isAndroid
+        ? ref.watch(presenceScanProvider)
+        : null;
+    final isUserInPub = presenceState?.isInPub ?? false;
 
     return Card(
       child: Padding(
@@ -95,6 +123,16 @@ class BtDevicesCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
+            // User's own presence row (Android only, when in pub)
+            if (isUserInPub) ...[
+              _UserPresenceRow(
+                nickname: presenceState!.nickname,
+                rssi: presenceState.rssi,
+                l10n: l10n,
+              ),
+              if (knownDevices.isNotEmpty || unknownDevices.isNotEmpty)
+                const SizedBox(height: 10),
+            ],
             if (knownDevices.isNotEmpty) ...[
               ...knownDevices.map((device) => _buildDeviceRow(
                     context,
@@ -176,16 +214,131 @@ class BtDevicesCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${device.rssi} dBm',
-                style: TextStyle(
-                  fontWeight: FontWeight.w400,
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
+              if (device.lastSeen != null)
+                _LiveLastSeen(lastSeen: device.lastSeen!),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UserPresenceRow extends ConsumerWidget {
+  final String? nickname;
+  final int? rssi;
+  final AppLocalizations l10n;
+
+  const _UserPresenceRow({
+    required this.nickname,
+    required this.rssi,
+    required this.l10n,
+  });
+
+  void _showNicknameDialog(BuildContext context, WidgetRef ref) {
+    final controller = TextEditingController(text: nickname ?? '');
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.presenceSetNickname),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            hintText: l10n.presenceNicknameHint,
+            border: const OutlineInputBorder(),
+          ),
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () {
+              final newNickname = controller.text.trim();
+              if (newNickname.isNotEmpty) {
+                ref.read(presenceScanProvider.notifier).setNickname(newNickname);
+              }
+              Navigator.pop(context);
+            },
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final hasNickname = nickname != null && nickname!.isNotEmpty;
+
+    return GestureDetector(
+      onTap: () => _showNicknameDialog(context, ref),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.green.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: Colors.green.withValues(alpha: 0.3),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.location_on,
+              size: 20,
+              color: Colors.green,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.presenceInPub,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.green,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hasNickname ? nickname! : l10n.presenceTapToSetNickname,
+                    style: hasNickname
+                        ? theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          )
+                        : theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontStyle: FontStyle.italic,
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            if (rssi != null) ...[
+              Text(
+                '$rssi dBm',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: 'monospace',
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Icon(
+              Icons.edit,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
         ),
       ),
     );
@@ -277,6 +430,47 @@ class _RenameDialogState extends ConsumerState<_RenameDialog> {
               : Text(widget.l10n.save),
         ),
       ],
+    );
+  }
+}
+
+/// A widget that displays the time since lastSeen and updates every second
+class _LiveLastSeen extends StatefulWidget {
+  final DateTime lastSeen;
+
+  const _LiveLastSeen({required this.lastSeen});
+
+  @override
+  State<_LiveLastSeen> createState() => _LiveLastSeenState();
+}
+
+class _LiveLastSeenState extends State<_LiveLastSeen> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = DateTime.now().difference(widget.lastSeen);
+    return Text(
+      _formatLastSeen(duration),
+      style: TextStyle(
+        fontWeight: FontWeight.w400,
+        fontSize: 12,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

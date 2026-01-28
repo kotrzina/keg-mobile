@@ -32,10 +32,10 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 **Dashboard Layout** (in order):
 1. `PubStatusCard` - Open/closed status with icon (no times displayed)
-2. `BeerLevelCard` - Beers remaining with progress bar and active keg selector (no total count shown)
-3. `BankCard` - Bank balance and recent transactions (authenticated users only, all transactions rendered without scrolling)
-4. `WarehouseCard` - Keg inventory with full-width rows per keg size
-5. `BtDevicesCard` - Connected Bluetooth devices (authenticated users only)
+2. `BeerLevelCard` - Beers remaining with progress bar and active keg selector (no total count shown, authenticated users only)
+3. `BtDevicesCard` - Bluetooth devices detected by backend, with user's own presence row at top when in pub (authenticated users only)
+4. `BankCard` - Bank balance and recent transactions (authenticated users only, all transactions rendered without scrolling)
+5. `WarehouseCard` - Keg inventory with full-width rows per keg size (authenticated users only)
 
 **BeerLevelCard Progress Bar**:
 - Progress calculated as `beersLeft / (activeKeg * 2)` where activeKeg is in liters
@@ -60,6 +60,8 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - `lib/widgets/beer_chart_card.dart` - `BeerChartCard` line chart with interval selector
 
 **BLE Connectivity**:
+- `flutter_blue_plus` package for BLE central role (scanning, connecting)
+- Native Android `BluetoothLeAdvertiser` for BLE peripheral role (advertising) via MethodChannel
 - `BleService` wraps `flutter_blue_plus` for scanning and connecting to BLE devices
 - `BleNotifier` (StateNotifier) manages connection state with `bleProvider`
 - Target device: "PanBotka" (ESP32)
@@ -71,8 +73,9 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 **BLE Constants**:
 - Device name: `PanBotka`
-- Service UUID: `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
-- Characteristic UUID: `beb5483e-36e1-4688-b7f5-ea07361b26a8` (readable/writable, requires encryption)
+- PanBotka Service UUID: `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
+- PanBotka Characteristic UUID: `beb5483e-36e1-4688-b7f5-ea07361b26a8` (readable/writable, requires encryption)
+- Phone Presence UUID: `a1b2c3d4-e5f6-7890-abcd-ef1234567890` (used for phone advertising, different from PanBotka's)
 
 **BLE Pairing Flow**:
 1. User taps Bluetooth icon in AppBar, opening `BleScanDialog`
@@ -112,7 +115,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - `lib/providers/ble_provider.dart` - State management with Riverpod (`scanForDevice`, `startPairing`)
 - `lib/widgets/ble_scan_dialog.dart` - Auto-scanning pairing dialog with 2-second minimum scan display
 
-**BLE Presence Detection** (background, not used for UI visibility):
+**BLE Presence Detection** (deprecated, superseded by Background Presence Scanning):
 - Passive background scanning to detect when PanBotka device is nearby
 - 3-second scans every 30 seconds (battery-efficient)
 - Auto-pauses when: app is backgrounded, user is not authenticated, or pairing flow is active
@@ -173,15 +176,116 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 **Bluetooth Devices**:
 - `BtDevicesCard` displays nearby Bluetooth devices detected by the backend
 - Header shows last sync time with relative format (e.g., "5m ago") via `btDevicesLastOk` from API
-- Known devices (paired/recognized) shown first with green checkmark icon
+- User's own presence row shown at top when in pub (Android only, green highlighted row with nickname editing)
+- Known devices (paired/recognized) shown with green checkmark icon
 - Unknown devices collapsed in `ExpansionTile` with count badge (e.g., "Unknown (3)")
-- Each row displays: device name and RSSI signal strength (dBm)
+- Each row displays: device name and time since last seen (live updating every second)
+- Last seen format: two highest time units (e.g., "2m14s", "1h23m", "3d12h")
+- `_LiveLastSeen` widget uses Timer to update display every second
 - Tap on any device (when authenticated) to rename it via dialog
 - Uses `PUT /api/device/rename` endpoint to update device names
 
 **BT Devices Files**:
-- `lib/models/dashboard_model.dart` - `BtDevice` class with `name`, `identityAddress`, `rssi`, `known` fields; `btDevicesLastOk` timestamp
-- `lib/widgets/bt_devices_card.dart` - Card widget with last sync time, expandable unknown devices, and rename dialog
+- `lib/models/dashboard_model.dart` - `BtDevice` class with `name`, `identityAddress`, `rssi`, `known`, `lastSeen` fields; `btDevicesLastOk` timestamp
+- `lib/widgets/bt_devices_card.dart` - Card widget with user presence row, last sync time, expandable unknown devices, rename dialog, `_LiveLastSeen` timer widget
+
+**Background Presence Detection** (Android only):
+- Uses BLE advertising to make the phone visible to PanBotka ESP32 device
+- PanBotka scans for all BLE devices and uses the stored IRK to resolve the phone's RPA
+- Auto-starts when user is authenticated (no manual toggle needed)
+- Hybrid approach: Native MainActivity advertising runs continuously while app is alive, native WorkManager provides periodic advertising bursts when app is killed
+- Pauses during active BLE pairing flow to avoid conflicts
+- Tracks "in pub" state based on device detection (2-minute timeout before considered "not in pub")
+- More battery-efficient than scanning: phone transmits on a schedule then sleeps, vs constantly listening
+
+**Architecture**:
+```
+Phone → advertises BLE → PanBotka → detects RPA → resolves via IRK → Backend
+```
+
+**RPA Detection Requirements**:
+1. Phone must be **bonded** with PanBotka (via BLE pairing flow)
+2. During bonding, phone's IRK (Identity Resolving Key) is shared with PanBotka
+3. When phone advertises, Android uses RPA (Resolvable Private Address)
+4. PanBotka scans for advertising devices and uses stored IRKs to resolve RPAs
+5. If RPA resolves to a known IRK, PanBotka identifies the device and reports to backend
+
+**Presence Detection Behavior Matrix**:
+| Scenario | Detection Method | Advertising Pattern |
+|----------|------------------|---------------------|
+| App open (foreground) | Native MainActivity advertising | Continuous |
+| App in background | Native advertising + Foreground service | Continuous |
+| Screen off (app in memory) | Native advertising + Foreground service | Continuous (1-5 min reliable) |
+| Force quit (app killed) | WorkManager (`PresenceScanWorker`) | 30-sec burst every 15 min |
+| Phone restart | BootReceiver → WorkManager | 30-sec burst every 15 min |
+
+**BLE Advertising Settings**:
+- **Mode:** `ADVERTISE_MODE_LOW_LATENCY` (fastest advertising interval)
+- **TX Power:** `ADVERTISE_TX_POWER_HIGH` (maximum range)
+- **Timeout:** 0 (indefinite, until stopped)
+- **Connectable:** true
+- **Service UUID:** `a1b2c3d4-e5f6-7890-abcd-ef1234567890` (unique phone presence UUID, not PanBotka's)
+- **Include device name:** No (saves packet space)
+
+**Presence Scan States** (`PresenceScanStatus`):
+| State | Description |
+|-------|-------------|
+| `idle` | Not advertising, service stopped |
+| `starting` | Starting foreground service |
+| `scanning` | Actively advertising in background |
+| `stopping` | Stopping foreground service |
+| `error` | Error occurred (with message) |
+
+**Presence Scan UI**:
+- User presence shown as highlighted row at top of `BtDevicesCard` (Android only, when in pub)
+- Shows "You're in the pub" label with RSSI signal strength
+- Displays user's nickname with tap-to-edit functionality
+- Nickname can only be changed when in the pub
+- Nickname is sent to backend with each presence announcement
+
+**Presence Scan Files**:
+- `lib/models/presence_scan_model.dart` - `PresenceScanStatus` enum and `PresenceScanState` class (includes `isInPub`, `nickname`)
+- `lib/services/presence_scan_service.dart` - `PresenceScanTaskHandler` keep-alive for foreground service, `PresenceScanForegroundService` for service management
+- `lib/services/persistent_presence_service.dart` - Flutter MethodChannel bridge to native advertising and WorkManager
+- `lib/providers/presence_scan_provider.dart` - `presenceScanProvider`, `PresenceScanNotifier` with auto-start, native BLE advertising via MethodChannel, nickname management
+
+**Native BLE Advertising** (recommended approach):
+- Uses native Android `BluetoothLeAdvertiser` API directly via MethodChannel
+- More reliable than Flutter packages (e.g., `flutter_ble_peripheral` has bugs where it reports success but doesn't actually broadcast)
+- `MainActivity.kt` manages advertising lifecycle with `startNativeAdvertising()` and `stopNativeAdvertising()`
+- Foreground service acts as keep-alive to prevent app from being killed
+- Periodic check every 30 seconds ensures advertising is still running, restarts if stopped
+- Pauses advertising during BLE pairing flow to avoid conflicts
+
+**Native Android Presence Files**:
+- `android/app/src/main/kotlin/cz/kotrzina/pub_dashboard/MainActivity.kt` - Native BLE advertising via `BluetoothLeAdvertiser`, MethodChannel handlers
+- `android/app/src/main/kotlin/cz/kotrzina/pub_dashboard/PresenceScanWorker.kt` - WorkManager CoroutineWorker for 30-second BLE advertising bursts when app is killed
+- `android/app/src/main/kotlin/cz/kotrzina/pub_dashboard/PresenceBootReceiver.kt` - BroadcastReceiver that re-enqueues WorkManager job after boot/app update
+
+**Native Advertising MethodChannel Methods**:
+| Method | Description |
+|--------|-------------|
+| `startNativeAdvertising` | Start BLE advertising, returns `true` on success |
+| `stopNativeAdvertising` | Stop BLE advertising |
+| `isNativeAdvertising` | Check if currently advertising |
+| `startPersistentScanning` | Start WorkManager for background bursts |
+| `stopPersistentScanning` | Stop WorkManager |
+| `isIgnoringBatteryOptimizations` | Check if app is exempted from battery optimization |
+| `requestBatteryOptimizationExemption` | Open system dialog to request battery optimization exemption |
+
+**Native WorkManager Details**:
+- Uses `PeriodicWorkRequestBuilder` with 15-minute interval (Android minimum)
+- Worker performs 30-second BLE advertising burst with phone presence UUID
+- Uses `BluetoothLeAdvertiser` API with `ADVERTISE_MODE_BALANCED`
+- PanBotka detects the advertising and resolves the device using stored IRK
+- Reads auth token and enabled flag from Flutter SharedPreferences
+
+**Presence Scan SharedPreferences Keys** (shared between Flutter and native):
+| Key | Purpose |
+|-----|---------|
+| `flutter.auth_token` | Auth token for API calls |
+| `flutter.presence_nickname` | User's nickname for presence announcements |
+| `flutter.presence_scan_enabled` | Flag for native code to check if advertising should run |
 
 ## Target Platforms
 
@@ -195,7 +299,13 @@ iOS, macOS, and Android.
 - `ios/Runner/Info.plist` - `NSBluetoothAlwaysUsageDescription`, `NSBluetoothPeripheralUsageDescription`
 - `macos/Runner/*.entitlements` - `com.apple.security.device.bluetooth`
 - `macos/Runner/Info.plist` - `NSBluetoothAlwaysUsageDescription`
-- `android/app/src/main/AndroidManifest.xml` - `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` (legacy)
+- `android/app/src/main/AndroidManifest.xml` - `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` (legacy)
+
+**Android background service permissions**:
+- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` - Required for foreground service keep-alive
+- `POST_NOTIFICATIONS` - Required to show foreground service notification (Android 13+)
+- `RECEIVE_BOOT_COMPLETED` - Re-enqueue WorkManager after device boot
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` - Request exemption from Doze mode
 
 ## App Icon
 
@@ -326,3 +436,10 @@ Rename a known BLE device. Requires `Password`. Returns 204 No Content on succes
 ```json
 {"identity_address": "52:4B:38:1D:05:A7", "device_name": "Tomas Kozak"}
 ```
+
+#### POST /api/device/presence
+Announce device presence when PanBotka is detected nearby. Requires `Password`.
+```json
+{"device_id": "android_device_id", "rssi": -45, "nickname": "Tomas"}
+```
+`nickname` is optional. Returns 200 or 204 on success.
