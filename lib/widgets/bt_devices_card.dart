@@ -68,8 +68,10 @@ class BtDevicesCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
     final isAuthenticated = authState.isValidated;
-    final knownDevices = devices.where((d) => d.known).toList();
-    final unknownDevices = devices.where((d) => !d.known).toList();
+    final knownDevices = devices.where((d) => d.known).toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final unknownDevices = devices.where((d) => !d.known).toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
 
     // Check if user is in the pub (Android only)
     final presenceState = PresenceScanService.isAndroid
@@ -105,15 +107,6 @@ class BtDevicesCard extends ConsumerWidget {
                       ),
                 ),
                 const Spacer(),
-                if (lastOk != null) ...[
-                  Text(
-                    l10n.lastSync(_formatDuration(DateTime.now().difference(lastOk!))),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
                 Text(
                   '${devices.length}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
