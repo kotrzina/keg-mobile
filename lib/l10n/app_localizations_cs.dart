@@ -315,4 +315,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String lastSync(String time) {
     return 'Poslední sync $time';
   }
+
+  @override
+  String get presenceInPub => 'Jste v hospodě';
+
+  @override
+  String get presenceNickname => 'Vaše přezdívka';
+
+  @override
+  String get presenceTapToSetNickname => 'Klepněte pro nastavení přezdívky';
+
+  @override
+  String get presenceSetNickname => 'Nastavit přezdívku';
+
+  @override
+  String get presenceNicknameHint => 'Zadejte přezdívku';
 }

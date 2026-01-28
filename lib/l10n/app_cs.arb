@@ -410,5 +410,25 @@
         "type": "String"
       }
     }
+  },
+  "presenceInPub": "Jste v hospodě",
+  "@presenceInPub": {
+    "description": "Message shown when user is in the pub"
+  },
+  "presenceNickname": "Vaše přezdívka",
+  "@presenceNickname": {
+    "description": "Nickname label"
+  },
+  "presenceTapToSetNickname": "Klepněte pro nastavení přezdívky",
+  "@presenceTapToSetNickname": {
+    "description": "Placeholder when no nickname is set"
+  },
+  "presenceSetNickname": "Nastavit přezdívku",
+  "@presenceSetNickname": {
+    "description": "Dialog title for setting nickname"
+  },
+  "presenceNicknameHint": "Zadejte přezdívku",
+  "@presenceNicknameHint": {
+    "description": "Hint for nickname input"
   }
 }

@@ -312,4 +312,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String lastSync(String time) {
     return 'Last sync $time';
   }
+
+  @override
+  String get presenceInPub => 'You\'re in the pub';
+
+  @override
+  String get presenceNickname => 'Your nickname';
+
+  @override
+  String get presenceTapToSetNickname => 'Tap to set your nickname';
+
+  @override
+  String get presenceSetNickname => 'Set Nickname';
+
+  @override
+  String get presenceNicknameHint => 'Enter your nickname';
 }

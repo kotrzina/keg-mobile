@@ -649,6 +649,36 @@ abstract class AppLocalizations {
   /// In cs, this message translates to:
   /// **'Poslední sync {time}'**
   String lastSync(String time);
+
+  /// Message shown when user is in the pub
+  ///
+  /// In cs, this message translates to:
+  /// **'Jste v hospodě'**
+  String get presenceInPub;
+
+  /// Nickname label
+  ///
+  /// In cs, this message translates to:
+  /// **'Vaše přezdívka'**
+  String get presenceNickname;
+
+  /// Placeholder when no nickname is set
+  ///
+  /// In cs, this message translates to:
+  /// **'Klepněte pro nastavení přezdívky'**
+  String get presenceTapToSetNickname;
+
+  /// Dialog title for setting nickname
+  ///
+  /// In cs, this message translates to:
+  /// **'Nastavit přezdívku'**
+  String get presenceSetNickname;
+
+  /// Hint for nickname input
+  ///
+  /// In cs, this message translates to:
+  /// **'Zadejte přezdívku'**
+  String get presenceNicknameHint;
 }
 
 class _AppLocalizationsDelegate

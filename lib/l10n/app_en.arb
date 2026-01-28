@@ -91,5 +91,10 @@
   "deviceAlreadyPairedInfoApple": "Your device is already paired with PanBotka. To re-pair, go to Settings > Bluetooth and forget the device first.",
   "forgetAndRepair": "Forget & Re-pair",
   "unknownDevices": "Unknown devices ({count})",
-  "lastSync": "Last sync {time}"
+  "lastSync": "Last sync {time}",
+  "presenceInPub": "You're in the pub",
+  "presenceNickname": "Your nickname",
+  "presenceTapToSetNickname": "Tap to set your nickname",
+  "presenceSetNickname": "Set Nickname",
+  "presenceNicknameHint": "Enter your nickname"
 }
