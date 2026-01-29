@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
@@ -7,6 +5,7 @@ import '../models/dashboard_model.dart';
 import '../providers/auth_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/presence_scan_provider.dart';
+import '../providers/tick_provider.dart';
 import '../services/presence_scan_service.dart';
 
 /// Format duration with two highest time units (e.g., "2m14s", "1h23m", "3d12h")
@@ -29,12 +28,12 @@ String _formatLastSeen(Duration duration) {
 
 /// Get color based on last seen duration
 Color _getLastSeenColor(Duration duration, BuildContext context) {
-  if (duration.inSeconds < 60) {
-    return const Color(0xFF10B981); // Green - very recent
-  } else if (duration.inMinutes < 5) {
-    return const Color(0xFFF59E0B); // Amber - recent
+  if (duration.inMinutes >= 15) {
+    return const Color(0xFFEF4444); // Red - stale
+  } else if (duration.inMinutes >= 10) {
+    return const Color(0xFFF59E0B); // Amber - getting old
   } else {
-    return Theme.of(context).colorScheme.onSurfaceVariant; // Gray - old
+    return const Color(0xFF10B981); // Green - recent
   }
 }
 
@@ -449,35 +448,17 @@ class _RenameDialogState extends ConsumerState<_RenameDialog> {
 }
 
 /// A widget that displays the time since lastSeen and updates every second
-class _LiveLastSeen extends StatefulWidget {
+class _LiveLastSeen extends ConsumerWidget {
   final DateTime lastSeen;
 
   const _LiveLastSeen({required this.lastSeen});
 
   @override
-  State<_LiveLastSeen> createState() => _LiveLastSeenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Watch the tick provider to rebuild every second, synchronized
+    ref.watch(tickProvider);
 
-class _LiveLastSeenState extends State<_LiveLastSeen> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final duration = DateTime.now().difference(widget.lastSeen);
+    final duration = DateTime.now().difference(lastSeen);
     final color = _getLastSeenColor(duration, context);
 
     return Text(

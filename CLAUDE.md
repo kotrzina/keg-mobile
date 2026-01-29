@@ -80,7 +80,8 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 
 **Animations**:
 - Progress bar: 300ms width animation with `Curves.easeOutCubic`
-- Last seen colors: green (<1min), amber (<5min), gray (older)
+- Last seen colors: green (<10min), amber (10-15min), red (15min+)
+- Last seen timers: synchronized via shared `tickProvider` (all update simultaneously)
 
 **BeerLevelCard Progress Bar**:
 - Progress calculated as `beersLeft / (activeKeg * 2)` where activeKeg is in liters
