@@ -20,7 +20,7 @@ flutter run -d chrome        # Run on web
 
 This is a Flutter app displaying pub keg scale data from the backend API.
 
-**State Management**: Riverpod with `AutoDisposeAsyncNotifierProvider` for automatic cleanup. The `dashboardProvider` fetches data and auto-refreshes every 15 seconds.
+**State Management**: Riverpod with `AutoDisposeAsyncNotifierProvider` for automatic cleanup. The `dashboardProvider` fetches data and auto-refreshes every 15 seconds. Dashboard also watches `authProvider` to refresh when auth state changes (ensures fresh data after saved token is loaded on app startup).
 
 **Data Flow**:
 - `ApiService` fetches JSON from the API

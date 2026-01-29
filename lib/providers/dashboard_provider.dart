@@ -32,6 +32,10 @@ class DashboardNotifier extends AutoDisposeAsyncNotifier<DashboardData> {
       }
     });
 
+    // Watch auth state - triggers rebuild when auth changes
+    // This ensures dashboard refreshes after saved token is loaded on startup
+    ref.watch(authProvider);
+
     _startAutoRefresh();
     return _fetchData();
   }
