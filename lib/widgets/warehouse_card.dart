@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
@@ -20,9 +22,28 @@ class WarehouseCard extends ConsumerStatefulWidget {
 }
 
 class _WarehouseCardState extends ConsumerState<WarehouseCard> {
-  final Set<int> _loadingKegs = {};
+  // Track pending changes per keg (positive = increments, negative = decrements)
+  final Map<int, int> _pendingDeltas = {};
+  // Track pending API calls per keg
+  final Map<int, int> _inFlightDeltas = {};
+  // Debounce timers per keg
+  final Map<int, Timer> _debounceTimers = {};
 
-  Future<void> _updateWarehouse(int keg, bool increment) async {
+  @override
+  void dispose() {
+    for (final timer in _debounceTimers.values) {
+      timer.cancel();
+    }
+    super.dispose();
+  }
+
+  int _getDisplayAmount(WarehouseItem item) {
+    final pending = _pendingDeltas[item.keg] ?? 0;
+    final inFlight = _inFlightDeltas[item.keg] ?? 0;
+    return item.amount + pending + inFlight;
+  }
+
+  void _onButtonPressed(int keg, bool increment) {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.read(authProvider);
 
@@ -33,21 +54,64 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
       return;
     }
 
-    setState(() => _loadingKegs.add(keg));
+    // Find current item to check bounds
+    final item = widget.warehouse.firstWhere((w) => w.keg == keg);
+    final currentDisplay = _getDisplayAmount(item);
+
+    // Don't allow going below 0
+    if (!increment && currentDisplay <= 0) return;
+
+    setState(() {
+      _pendingDeltas[keg] = (_pendingDeltas[keg] ?? 0) + (increment ? 1 : -1);
+    });
+
+    // Cancel existing timer for this keg
+    _debounceTimers[keg]?.cancel();
+
+    // Start new debounce timer
+    _debounceTimers[keg] = Timer(const Duration(milliseconds: 400), () {
+      _flushPendingChanges(keg);
+    });
+  }
+
+  Future<void> _flushPendingChanges(int keg) async {
+    final delta = _pendingDeltas[keg];
+    if (delta == null || delta == 0) return;
+
+    // Move pending to in-flight
+    setState(() {
+      _inFlightDeltas[keg] = (_inFlightDeltas[keg] ?? 0) + delta;
+      _pendingDeltas.remove(keg);
+    });
+
+    final l10n = AppLocalizations.of(context)!;
 
     try {
-      await ref
-          .read(dashboardProvider.notifier)
-          .updateWarehouse(keg: keg, increment: increment);
-    } catch (e) {
+      // Send individual API calls for each increment/decrement
+      final increment = delta > 0;
+      final count = delta.abs();
+
+      for (var i = 0; i < count; i++) {
+        await ref
+            .read(dashboardProvider.notifier)
+            .updateWarehouse(keg: keg, increment: increment);
+      }
+
+      // Success - clear in-flight delta (dashboard will refresh with new values)
       if (mounted) {
+        setState(() {
+          _inFlightDeltas.remove(keg);
+        });
+      }
+    } catch (e) {
+      // Revert the in-flight delta on error
+      if (mounted) {
+        setState(() {
+          _inFlightDeltas.remove(keg);
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.warehouseUpdateFailed)),
         );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loadingKegs.remove(keg));
       }
     }
   }
@@ -98,7 +162,9 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
             const SizedBox(height: 16),
             Column(
               children: widget.warehouse.map((item) {
-                final isLoading = _loadingKegs.contains(item.keg);
+                final displayAmount = _getDisplayAmount(item);
+                final hasPending = (_pendingDeltas[item.keg] ?? 0) != 0 ||
+                    (_inFlightDeltas[item.keg] ?? 0) != 0;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Container(
@@ -116,49 +182,50 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
                         if (isAuthenticated) ...[
                           _buildControlButton(
                             icon: Icons.remove,
-                            onPressed: isLoading || item.amount <= 0
+                            onPressed: displayAmount <= 0
                                 ? null
-                                : () => _updateWarehouse(item.keg, false),
+                                : () => _onButtonPressed(item.keg, false),
                           ),
                           const SizedBox(width: 12),
                         ],
                         Expanded(
-                          child: isLoading
-                              ? const Center(
-                                  child: SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                          child: Row(
+                            children: [
+                              Text(
+                                '${item.keg}L',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18,
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                              const Spacer(),
+                              if (hasPending)
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: accentColor,
                                   ),
                                 )
-                              : Row(
-                                  children: [
-                                    Text(
-                                      '${item.keg}L',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 18,
-                                        color: Theme.of(context).colorScheme.onSurface,
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    Text(
-                                      '${item.amount}x',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 18,
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
+                              else
+                                Text(
+                                  '${item.amount}x',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 18,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
+                            ],
+                          ),
                         ),
                         if (isAuthenticated) ...[
                           const SizedBox(width: 12),
                           _buildControlButton(
                             icon: Icons.add,
-                            onPressed:
-                                isLoading ? null : () => _updateWarehouse(item.keg, true),
+                            onPressed: () => _onButtonPressed(item.keg, true),
                           ),
                         ],
                       ],

@@ -405,6 +405,7 @@ class _RenameDialogState extends ConsumerState<_RenameDialog> {
       title: Text(widget.l10n.renameDevice),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
             controller: widget.controller,
@@ -416,6 +417,14 @@ class _RenameDialogState extends ConsumerState<_RenameDialog> {
             enabled: !_isLoading,
             autofocus: true,
             onSubmitted: (_) => _renameDevice(),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'RSSI: ${widget.device.rssi} dBm',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontFamily: 'monospace',
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
         ],
       ),

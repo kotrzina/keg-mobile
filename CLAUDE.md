@@ -204,7 +204,8 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - Buttons only visible when user has valid auth token (via `authProvider`)
 - Each keg size (10L, 15L, 20L, 30L, 50L) can be incremented/decremented independently
 - Minus button disabled when count is 0
-- Loading state tracked per keg size during API calls
+- Optimistic UI: buttons respond immediately, changes are debounced (400ms) before API calls
+- While API calls are in-flight, count is replaced with a spinner to avoid sync issues with auto-refresh
 - Uses `POST /api/scale/warehouse` endpoint with `{"keg": size, "way": "up"|"down"}`
 - After update, dashboard auto-refreshes to show new counts
 - Total beers count badge is not displayed
@@ -230,7 +231,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - Last seen format: two highest time units (e.g., "2m14s", "1h23m", "3d12h")
 - Last seen color-coded: green (<1min), amber (<5min), gray (older)
 - `_LiveLastSeen` widget uses Timer to update display every second
-- Tap on any device (when authenticated) to rename it via dialog
+- Tap on any device (when authenticated) to rename it via dialog (shows RSSI in monospace)
 - Uses `PUT /api/device/rename` endpoint to update device names
 
 **BT Devices Files**:
