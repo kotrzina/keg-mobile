@@ -6,7 +6,8 @@ import '../models/chat_model.dart';
 import '../models/chart_model.dart';
 
 class ApiService {
-  static const String _baseUrl = 'http://100.105.52.18:8080';
+  static const String _baseUrl = 'https://pub.kotrzina.cz';
+  // static const String _baseUrl = 'http://192.168.10.158:8080';
   static const String _dashboardUrl = '$_baseUrl/api/scale/dashboard';
   static const String _chatUrl = '$_baseUrl/api/ai/test';
   static const String _checkPasswordUrl = '$_baseUrl/api/check/password';
@@ -16,6 +17,7 @@ class ApiService {
   static const String _paymentQrUrl = '$_baseUrl/api/payment/qr';
   static const String _bankRefreshUrl = '$_baseUrl/api/bank/refresh';
   static const String _deviceRenameUrl = '$_baseUrl/api/device/rename';
+  static const String _devicePresenceUrl = '$_baseUrl/api/device/presence';
 
   Future<DashboardData> fetchDashboard({String? authToken}) async {
     try {
@@ -242,6 +244,42 @@ class ApiService {
       if (response.statusCode != 204) {
         throw ApiException(
           'Failed to rename device',
+          statusCode: response.statusCode,
+        );
+      }
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException('Network error: $e');
+    }
+  }
+
+  Future<void> announcePresence({
+    required String deviceId,
+    required int rssi,
+    String? nickname,
+    required String authToken,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        'device_id': deviceId,
+        'rssi': rssi,
+      };
+      if (nickname != null && nickname.isNotEmpty) {
+        payload['nickname'] = nickname;
+      }
+
+      final response = await http.post(
+        Uri.parse(_devicePresenceUrl),
+        headers: {
+          'Authorization': authToken,
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(payload),
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw ApiException(
+          'Failed to announce presence',
           statusCode: response.statusCode,
         );
       }

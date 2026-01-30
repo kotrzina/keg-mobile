@@ -1,4 +1,4 @@
-.PHONY: simulator run release
+.PHONY: simulator run release apk clear
 
 simulator:
 	open -a Simulator
@@ -19,4 +19,10 @@ release:
 		flutter devices; \
 		exit 1; \
 	fi; \
-	u "$$IPHONE_ID"
+	flutter run --release -d "$$IPHONE_ID"
+
+clear:
+	flutter clean
+
+apk: clear
+	flutter build apk --release
