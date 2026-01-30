@@ -20,6 +20,20 @@ A Flutter app for monitoring pub keg scale data.
 - macOS
 - Android
 
+## Configuration
+
+The app requires a compatible backend API. Set the `API_BASE_URL` compile-time constant:
+
+```bash
+# Development
+flutter run -d macos --dart-define=API_BASE_URL=https://your-server.com
+flutter run -d android --dart-define=API_BASE_URL=https://your-server.com
+
+# Release builds
+flutter build apk --dart-define=API_BASE_URL=https://your-server.com
+flutter build macos --dart-define=API_BASE_URL=https://your-server.com
+```
+
 ## Development
 
 ```bash
@@ -32,10 +46,9 @@ flutter analyze
 # Run tests
 flutter test
 
-# Run on specific platform
-flutter run -d macos
-flutter run -d android
-flutter run -d chrome
+# Run on specific platform (with API URL)
+flutter run -d macos --dart-define=API_BASE_URL=https://your-server.com
+flutter run -d android --dart-define=API_BASE_URL=https://your-server.com
 ```
 
 ## Architecture
@@ -58,39 +71,8 @@ flutter run -d chrome
 
 ## Deployment
 
-Deployment is automated via GitHub Actions (`.github/workflows/deploy.yml`).
+Deployment is automated via GitHub Actions. See [.github/DEPLOYMENT.md](.github/DEPLOYMENT.md) for setup instructions.
 
-### Triggers
+## License
 
-- **Tag push**: Push a tag starting with `v` (e.g., `v1.0.0`)
-- **Manual**: Run workflow from GitHub Actions UI, selecting platform (`all`, `android`, or `macos`)
-
-### Pipeline
-
-1. **Test** - Runs `flutter analyze` and `flutter test`
-2. **Build & Deploy Android** - Builds app bundle, uploads to Google Play (internal track)
-3. **Build & Deploy macOS** - Builds, signs, notarizes, uploads to App Store Connect
-
-### Required Secrets
-
-**Android:**
-| Secret | Description |
-|--------|-------------|
-| `ANDROID_KEYSTORE_BASE64` | Base64-encoded upload keystore |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_PASSWORD` | Key password |
-| `ANDROID_KEY_ALIAS` | Key alias |
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play API service account JSON |
-
-**macOS:**
-| Secret | Description |
-|--------|-------------|
-| `MACOS_CERTIFICATE_BASE64` | Base64-encoded Developer ID Application certificate (.p12) |
-| `MACOS_CERTIFICATE_PASSWORD` | Certificate password |
-| `MACOS_INSTALLER_CERTIFICATE_BASE64` | Base64-encoded 3rd Party Mac Developer Installer certificate (.p12) |
-| `MACOS_INSTALLER_CERTIFICATE_PASSWORD` | Installer certificate password |
-| `KEYCHAIN_PASSWORD` | Temporary keychain password |
-| `APPLE_TEAM_ID` | Apple Developer Team ID |
-| `APPLE_DEVELOPER_NAME` | Developer name for signing |
-| `APPLE_ID` | Apple ID email |
-| `APPLE_APP_SPECIFIC_PASSWORD` | App-specific password for notarization |
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

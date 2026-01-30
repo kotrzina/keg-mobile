@@ -421,7 +421,7 @@ Automated via GitHub Actions (`.github/workflows/deploy.yml`).
 
 ## Backend API Documentation
 
-Base URL is defined in `lib/services/api_service.dart`.
+Base URL is configured via the `API_BASE_URL` compile-time constant in `lib/services/api_service.dart`.
 
 ### Authentication
 

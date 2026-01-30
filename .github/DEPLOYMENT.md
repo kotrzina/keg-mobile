@@ -1,6 +1,10 @@
-# GitHub Actions Secrets Configuration
+# Deployment Configuration
 
-This document describes all secrets required for the deployment workflow.
+This document describes CI/CD setup for deploying to app stores via GitHub Actions.
+
+## GitHub Actions Secrets
+
+All secrets below are required for the deployment workflow.
 
 ## Android Secrets
 

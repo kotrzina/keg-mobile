@@ -6,8 +6,10 @@ import '../models/chat_model.dart';
 import '../models/chart_model.dart';
 
 class ApiService {
-  static const String _baseUrl = 'https://pub.kotrzina.cz';
-  // static const String _baseUrl = 'http://192.168.10.158:8080';
+  static const String _baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://your-server.example.com',
+  );
   static const String _dashboardUrl = '$_baseUrl/api/scale/dashboard';
   static const String _chatUrl = '$_baseUrl/api/ai/chat';
   static const String _checkPasswordUrl = '$_baseUrl/api/check/password';
