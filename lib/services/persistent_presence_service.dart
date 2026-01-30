@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// Flutter MethodChannel bridge to native Android WorkManager
 /// for persistent BLE presence scanning that survives app death.
 class PersistentPresenceService {
-  static const _channel = MethodChannel('cz.kotrzina.pub_dashboard/presence');
+  static const _channel = MethodChannel('cz.kotrzina.keg_scale_mobile/presence');
 
   /// Start persistent background scanning using WorkManager.
   /// This runs every 15 minutes when the app is killed.

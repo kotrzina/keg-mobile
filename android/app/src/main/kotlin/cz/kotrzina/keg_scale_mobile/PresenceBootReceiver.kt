@@ -1,4 +1,4 @@
-package cz.kotrzina.pub_dashboard
+package cz.kotrzina.keg_scale_mobile
 
 import android.content.BroadcastReceiver
 import android.content.Context

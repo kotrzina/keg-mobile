@@ -1,4 +1,4 @@
-package cz.kotrzina.pub_dashboard
+package cz.kotrzina.keg_scale_mobile
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
@@ -22,7 +22,7 @@ import java.util.UUID
 class MainActivity : FlutterActivity() {
     companion object {
         private const val TAG = "MainActivity"
-        private const val CHANNEL = "cz.kotrzina.pub_dashboard/presence"
+        private const val CHANNEL = "cz.kotrzina.keg_scale_mobile/presence"
         private val PHONE_PRESENCE_UUID = UUID.fromString("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
     }
 

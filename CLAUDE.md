@@ -308,9 +308,9 @@ Phone → advertises BLE → PanBotka → detects RPA → resolves via IRK → B
 - Pauses advertising during BLE pairing flow to avoid conflicts
 
 **Native Android Presence Files**:
-- `android/app/src/main/kotlin/cz/kotrzina/pub_dashboard/MainActivity.kt` - Native BLE advertising via `BluetoothLeAdvertiser`, MethodChannel handlers
-- `android/app/src/main/kotlin/cz/kotrzina/pub_dashboard/PresenceScanWorker.kt` - WorkManager CoroutineWorker for 30-second BLE advertising bursts when app is killed
-- `android/app/src/main/kotlin/cz/kotrzina/pub_dashboard/PresenceBootReceiver.kt` - BroadcastReceiver that re-enqueues WorkManager job after boot/app update
+- `android/app/src/main/kotlin/cz/kotrzina/keg_scale_mobile/MainActivity.kt` - Native BLE advertising via `BluetoothLeAdvertiser`, MethodChannel handlers
+- `android/app/src/main/kotlin/cz/kotrzina/keg_scale_mobile/PresenceScanWorker.kt` - WorkManager CoroutineWorker for 30-second BLE advertising bursts when app is killed
+- `android/app/src/main/kotlin/cz/kotrzina/keg_scale_mobile/PresenceBootReceiver.kt` - BroadcastReceiver that re-enqueues WorkManager job after boot/app update
 
 **Native Advertising MethodChannel Methods**:
 | Method | Description |

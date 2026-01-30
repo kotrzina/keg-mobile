@@ -1,4 +1,4 @@
-# Pub Dashboard
+# Keg Scale Mobile
 
 A Flutter app for monitoring pub keg scale data.
 

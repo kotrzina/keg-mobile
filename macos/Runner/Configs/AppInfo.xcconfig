@@ -8,7 +8,7 @@
 PRODUCT_NAME = Botka
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = cz.kotrzina.pubDashboard
+PRODUCT_BUNDLE_IDENTIFIER = cz.kotrzina.kegScaleMobile
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 cz.kotrzina. All rights reserved.

@@ -1,4 +1,4 @@
-package cz.kotrzina.pub_dashboard
+package cz.kotrzina.keg_scale_mobile
 
 import android.Manifest
 import android.annotation.SuppressLint

@@ -101,7 +101,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: cz.kotrzina.pub_dashboard
+          packageName: cz.kotrzina.keg_scale_mobile
           releaseFiles: pub_dashboard/build/app/outputs/bundle/release/app-release.aab
           track: internal
           status: completed
@@ -160,7 +160,7 @@ jobs:
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          APP_PATH="build/macos/Build/Products/Release/pub_dashboard.app"
+          APP_PATH="build/macos/Build/Products/Release/keg_scale_mobile.app"
 
           # Sign the app
           codesign --deep --force --verbose --options runtime \
@@ -170,7 +170,7 @@ jobs:
           # Create a signed pkg for Mac App Store
           productbuild --component "$APP_PATH" /Applications \
             --sign "3rd Party Mac Developer Installer: ${{ secrets.APPLE_DEVELOPER_NAME }} ($APPLE_TEAM_ID)" \
-            "build/macos/pub_dashboard.pkg"
+            "build/macos/keg_scale_mobile.pkg"
 
       - name: Notarize App
         env:
@@ -179,25 +179,25 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           # Create a zip for notarization
-          ditto -c -k --keepParent "build/macos/Build/Products/Release/pub_dashboard.app" "build/macos/pub_dashboard.zip"
+          ditto -c -k --keepParent "build/macos/Build/Products/Release/keg_scale_mobile.app" "build/macos/keg_scale_mobile.zip"
 
           # Submit for notarization
-          xcrun notarytool submit "build/macos/pub_dashboard.zip" \
+          xcrun notarytool submit "build/macos/keg_scale_mobile.zip" \
             --apple-id "$APPLE_ID" \
             --password "$APPLE_APP_SPECIFIC_PASSWORD" \
             --team-id "$APPLE_TEAM_ID" \
             --wait
 
           # Staple the notarization ticket
-          xcrun stapler staple "build/macos/Build/Products/Release/pub_dashboard.app"
+          xcrun stapler staple "build/macos/Build/Products/Release/keg_scale_mobile.app"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: macos-release
           path: |
-            pub_dashboard/build/macos/pub_dashboard.pkg
-            pub_dashboard/build/macos/pub_dashboard.zip
+            pub_dashboard/build/macos/keg_scale_mobile.pkg
+            pub_dashboard/build/macos/keg_scale_mobile.zip
 
       - name: Upload to App Store Connect
         env:
@@ -206,6 +206,6 @@ jobs:
         run: |
           xcrun altool --upload-app \
             --type macos \
-            --file "build/macos/pub_dashboard.pkg" \
+            --file "build/macos/keg_scale_mobile.pkg" \
             --username "$APPLE_ID" \
             --password "$APPLE_APP_SPECIFIC_PASSWORD"
