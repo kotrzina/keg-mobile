@@ -252,7 +252,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get failedToLoadQR => 'Nepodařilo se načíst QR kód';
 
   @override
-  String get enterAmount => 'Zadejte castku';
+  String get enterAmount => 'Zadejte částku';
 
   @override
   String get amountHint => 'Částka v Kč';
@@ -261,7 +261,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get generate => 'Generovat';
 
   @override
-  String get invalidAmount => 'Zadejte platnou castku';
+  String get invalidAmount => 'Zadejte platnou částku';
 
   @override
   String amountDisplay(int amount) {

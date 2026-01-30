@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/tick_provider.dart';
 import '../widgets/pub_status_card.dart';
 import '../widgets/beer_level_card.dart';
 import '../widgets/warehouse_card.dart';
 import '../widgets/bank_card.dart';
 import '../widgets/bt_devices_card.dart';
-import '../widgets/ble_scan_dialog.dart';
 import '../widgets/dialogs/auth_dialog.dart';
 import 'chat_screen.dart';
 
@@ -33,20 +33,6 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          Consumer(
-            builder: (context, ref, _) {
-              final authState = ref.watch(authProvider);
-              if (!authState.isValidated) return const SizedBox.shrink();
-
-              return IconButton(
-                icon: const Icon(Icons.bluetooth),
-                onPressed: () => showDialog(
-                  context: context,
-                  builder: (_) => const BleScanDialog(),
-                ),
-              );
-            },
-          ),
           Consumer(
             builder: (context, ref, _) {
               final authState = ref.watch(authProvider);
@@ -111,6 +97,29 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 24),
+              Consumer(
+                builder: (context, ref, _) {
+                  final lastFetch = ref.watch(lastFetchTimeProvider);
+
+                  // Watch tick provider for live updates
+                  ref.watch(tickProvider);
+
+                  final secondsAgo = lastFetch != null
+                      ? DateTime.now().difference(lastFetch).inSeconds
+                      : 0;
+
+                  return Center(
+                    child: Text(
+                      '${secondsAgo}s',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 32),
             ],
           ),
         ),

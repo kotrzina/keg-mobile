@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../constants/app_colors.dart';
@@ -6,11 +7,12 @@ import '../models/bt_device_model.dart';
 import '../providers/auth_provider.dart';
 import '../providers/presence_scan_provider.dart';
 import '../services/presence_scan_service.dart';
+import 'ble_scan_dialog.dart';
 import 'bt_devices/live_last_seen.dart';
 import 'bt_devices/rename_dialog.dart';
 import 'bt_devices/user_presence_row.dart';
 
-class BtDevicesCard extends ConsumerWidget {
+class BtDevicesCard extends ConsumerStatefulWidget {
   final List<BtDevice> devices;
   final DateTime? lastOk;
 
@@ -20,7 +22,54 @@ class BtDevicesCard extends ConsumerWidget {
     this.lastOk,
   });
 
-  void _showRenameDialog(BuildContext context, WidgetRef ref, BtDevice device) {
+  @override
+  ConsumerState<BtDevicesCard> createState() => _BtDevicesCardState();
+}
+
+class _BtDevicesCardState extends ConsumerState<BtDevicesCard> {
+  Timer? _longPressTimer;
+  double _holdProgress = 0.0;
+  static const _holdDuration = Duration(seconds: 3);
+
+  @override
+  void dispose() {
+    _longPressTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startHold() {
+    _longPressTimer?.cancel();
+    setState(() => _holdProgress = 0.0);
+
+    const tickInterval = Duration(milliseconds: 50);
+    final totalTicks = _holdDuration.inMilliseconds / tickInterval.inMilliseconds;
+
+    _longPressTimer = Timer.periodic(tickInterval, (timer) {
+      setState(() {
+        _holdProgress += 1 / totalTicks;
+      });
+
+      if (_holdProgress >= 1.0) {
+        timer.cancel();
+        _holdProgress = 0.0;
+        _showPairingDialog();
+      }
+    });
+  }
+
+  void _cancelHold() {
+    _longPressTimer?.cancel();
+    setState(() => _holdProgress = 0.0);
+  }
+
+  void _showPairingDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => const BleScanDialog(),
+    );
+  }
+
+  void _showRenameDialog(BtDevice device) {
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(text: device.name);
 
@@ -35,13 +84,13 @@ class BtDevicesCard extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
     final isAuthenticated = authState.isValidated;
-    final knownDevices = devices.where((d) => d.known).toList()
+    final knownDevices = widget.devices.where((d) => d.known).toList()
       ..sort((a, b) => a.name.compareTo(b.name));
-    final unknownDevices = devices.where((d) => !d.known).toList()
+    final unknownDevices = widget.devices.where((d) => !d.known).toList()
       ..sort((a, b) => a.name.compareTo(b.name));
 
     // Check if user is in the pub (Android only)
@@ -58,9 +107,29 @@ class BtDevicesCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Text(
-                  '👥',
-                  style: TextStyle(fontSize: 24),
+                GestureDetector(
+                  onTapDown: isAuthenticated ? (_) => _startHold() : null,
+                  onTapUp: isAuthenticated ? (_) => _cancelHold() : null,
+                  onTapCancel: isAuthenticated ? _cancelHold : null,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (_holdProgress > 0)
+                        SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: CircularProgressIndicator(
+                            value: _holdProgress,
+                            strokeWidth: 3,
+                            color: AppColors.primaryLight,
+                          ),
+                        ),
+                      const Text(
+                        '👥',
+                        style: TextStyle(fontSize: 24),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -77,7 +146,7 @@ class BtDevicesCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${devices.length}',
+                    '${knownDevices.length}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       color: AppColors.infoLight,
@@ -99,13 +168,12 @@ class BtDevicesCard extends ConsumerWidget {
             ],
             if (knownDevices.isNotEmpty) ...[
               ...knownDevices.map((device) => _buildDeviceRow(
-                    context,
-                    ref,
                     device,
                     isAuthenticated,
                   )),
             ],
             if (unknownDevices.isNotEmpty) ...[
+              const SizedBox(height: 8),
               Theme(
                 data: Theme.of(context).copyWith(
                   dividerColor: Colors.transparent,
@@ -113,25 +181,17 @@ class BtDevicesCard extends ConsumerWidget {
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: EdgeInsets.zero,
-                  title: Row(
-                    children: [
-                      const Text(
-                        '❓',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.unknownDevices(unknownDevices.length),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
+                  dense: true,
+                  visualDensity: VisualDensity.compact,
+                  title: Text(
+                    '+${unknownDevices.length}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          fontSize: 12,
+                        ),
                   ),
                   children: unknownDevices
                       .map((device) => _buildDeviceRow(
-                            context,
-                            ref,
                             device,
                             isAuthenticated,
                           ))
@@ -146,15 +206,13 @@ class BtDevicesCard extends ConsumerWidget {
   }
 
   Widget _buildDeviceRow(
-    BuildContext context,
-    WidgetRef ref,
     BtDevice device,
     bool isAuthenticated,
   ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GestureDetector(
-        onTap: isAuthenticated ? () => _showRenameDialog(context, ref, device) : null,
+        onTap: isAuthenticated ? () => _showRenameDialog(device) : null,
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(

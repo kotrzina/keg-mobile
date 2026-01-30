@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   /// Enter amount dialog title
   ///
   /// In cs, this message translates to:
-  /// **'Zadejte castku'**
+  /// **'Zadejte částku'**
   String get enterAmount;
 
   /// Amount input hint
@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// Invalid amount error message
   ///
   /// In cs, this message translates to:
-  /// **'Zadejte platnou castku'**
+  /// **'Zadejte platnou částku'**
   String get invalidAmount;
 
   /// Amount display format

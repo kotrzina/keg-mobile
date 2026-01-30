@@ -181,12 +181,26 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
                     style: TextStyle(fontSize: 32),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    '${widget.scale.beersLeft}',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: accentColor,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accentColor.withValues(alpha: 0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      '${widget.scale.beersLeft}',
+                      style: const TextStyle(
+                        fontSize: 64,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -211,7 +225,7 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, constraints) {
                   return AnimatedBuilder(
@@ -219,13 +233,13 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
                     builder: (context, child) {
                       final animatedProgress = _progressAnimation.value;
                       return Container(
-                        height: 16,
+                        height: 24,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                           color: Theme.of(context).colorScheme.surfaceContainerHighest,
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                           child: Stack(
                             children: [
                               Container(
@@ -249,6 +263,16 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
                                       offset: const Offset(0, 2),
                                     ),
                                   ],
+                                ),
+                              ),
+                              Center(
+                                child: Text(
+                                  '${widget.scale.beersLeft}/$kegCapacity',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                             ],

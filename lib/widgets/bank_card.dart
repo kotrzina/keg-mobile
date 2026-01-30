@@ -25,6 +25,7 @@ class BankCard extends ConsumerStatefulWidget {
 class _BankCardState extends ConsumerState<BankCard> {
   bool _isLoadingQR = false;
   bool _isRefreshing = false;
+  bool _refreshSuccess = false;
 
   List<BankTransaction> get _sortedTransactions {
     // API returns oldest to newest, reverse for newest to oldest display
@@ -164,16 +165,22 @@ class _BankCardState extends ConsumerState<BankCard> {
       await apiService.refreshBank(authToken: authToken);
       if (mounted) {
         ref.invalidate(dashboardProvider);
+        setState(() {
+          _isRefreshing = false;
+          _refreshSuccess = true;
+        });
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() => _refreshSuccess = false);
+          }
+        });
       }
     } catch (e) {
       if (mounted) {
+        setState(() => _isRefreshing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.failedToRefreshBank)),
         );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isRefreshing = false);
       }
     }
   }
@@ -229,17 +236,23 @@ class _BankCardState extends ConsumerState<BankCard> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : IconButton(
-                          icon: const Icon(Icons.refresh, size: 20),
-                          tooltip: l10n.refreshBank,
-                          onPressed: _refreshBank,
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
-                          ),
-                        ),
+                      : _refreshSuccess
+                          ? const Icon(
+                              Icons.check,
+                              size: 20,
+                              color: AppColors.successLight,
+                            )
+                          : IconButton(
+                              icon: const Icon(Icons.refresh, size: 20),
+                              tooltip: l10n.refreshBank,
+                              onPressed: _refreshBank,
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 32,
+                                minHeight: 32,
+                              ),
+                            ),
                 ],
                 const Spacer(),
                 Container(

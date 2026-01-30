@@ -8,6 +8,9 @@ import 'auth_provider.dart';
 
 final apiServiceProvider = Provider<ApiService>((ref) => ApiService());
 
+/// Tracks when dashboard data was last successfully fetched
+final lastFetchTimeProvider = StateProvider<DateTime?>((ref) => null);
+
 final dashboardProvider =
     AutoDisposeAsyncNotifierProvider<DashboardNotifier, DashboardData>(
   DashboardNotifier.new,
@@ -43,7 +46,9 @@ class DashboardNotifier extends AutoDisposeAsyncNotifier<DashboardData> {
   Future<DashboardData> _fetchData() async {
     final apiService = ref.read(apiServiceProvider);
     final authToken = ref.read(authTokenProvider);
-    return apiService.fetchDashboard(authToken: authToken);
+    final data = await apiService.fetchDashboard(authToken: authToken);
+    ref.read(lastFetchTimeProvider.notifier).state = DateTime.now();
+    return data;
   }
 
   void _startAutoRefresh() {

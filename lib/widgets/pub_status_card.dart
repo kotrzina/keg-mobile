@@ -32,25 +32,17 @@ class PubStatusCard extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                isOpen ? '🍺' : '😴',
-                style: const TextStyle(fontSize: 40),
+          padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
+          child: Center(
+            child: Text(
+              isOpen ? l10n.open : l10n.closed,
+              style: TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                color: color,
+                letterSpacing: 2,
               ),
-              const SizedBox(width: 16),
-              Text(
-                isOpen ? l10n.open : l10n.closed,
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
