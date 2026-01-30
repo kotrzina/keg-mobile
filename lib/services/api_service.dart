@@ -9,7 +9,7 @@ class ApiService {
   static const String _baseUrl = 'https://pub.kotrzina.cz';
   // static const String _baseUrl = 'http://192.168.10.158:8080';
   static const String _dashboardUrl = '$_baseUrl/api/scale/dashboard';
-  static const String _chatUrl = '$_baseUrl/api/ai/test';
+  static const String _chatUrl = '$_baseUrl/api/ai/chat';
   static const String _checkPasswordUrl = '$_baseUrl/api/check/password';
   static const String _chartUrl = '$_baseUrl/api/scale/chart';
   static const String _warehouseUrl = '$_baseUrl/api/scale/warehouse';

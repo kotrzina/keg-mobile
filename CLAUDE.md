@@ -179,7 +179,7 @@ This is a Flutter app displaying pub keg scale data from the backend API.
 - `chatMessagesProvider` manages message list with `ChatNotifier`
 - `chatLoadingProvider` tracks when awaiting AI response
 - Features: message bubbles (user right, bot left), typing indicator (animated dots), auto-scroll
-- Posts to `/api/ai/test` endpoint with full conversation history
+- Posts to `/api/ai/chat` endpoint with full conversation history
 - Error handling via SnackBar notifications
 
 **Chat Files**:
@@ -459,8 +459,8 @@ Set the currently active keg size. Requires `Password`.
 #### GET /api/check/password
 Validate password. Returns 204 No Content if valid.
 
-#### POST /api/ai/test
-Test AI chat responses. Requires `Password`.
+#### POST /api/ai/chat
+AI chat endpoint. Requires `Password`.
 ```json
 [{"text": "Hello", "from": "me"}, {"text": "Hi!", "from": "bot"}]
 ```
