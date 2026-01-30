@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/dashboard_model.dart';
 import '../providers/auth_provider.dart';
@@ -188,8 +189,8 @@ class _BankCardState extends ConsumerState<BankCard> {
       decimalDigits: 0,
     );
     final dateFormat = DateFormat('d.M.');
-    const greenColor = Color(0xFF10B981);
-    const redColor = Color(0xFFEF4444);
+    const greenColor = AppColors.successLight;
+    const redColor = AppColors.errorLight;
 
     return Card(
       child: Padding(

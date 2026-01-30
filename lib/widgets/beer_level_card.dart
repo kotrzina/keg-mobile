@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/dashboard_model.dart';
 import '../providers/auth_provider.dart';
@@ -137,8 +138,8 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
     final isLow = widget.scale.isLow;
 
     // Amber/orange colors for beer theme
-    const normalColor = Color(0xFFF59E0B);
-    const lowColor = Color(0xFFEF4444);
+    const normalColor = AppColors.primaryLight;
+    const lowColor = AppColors.errorLight;
     final accentColor = isLow ? lowColor : normalColor;
 
     // Initialize progress animation on first build
@@ -233,12 +234,12 @@ class _BeerLevelCardState extends ConsumerState<BeerLevelCard>
                                   gradient: LinearGradient(
                                     colors: isLow
                                         ? [
-                                            const Color(0xFFF87171),
-                                            const Color(0xFFEF4444)
+                                            AppColors.errorDark,
+                                            AppColors.errorLight,
                                           ]
                                         : [
-                                            const Color(0xFFFBBF24),
-                                            const Color(0xFFF59E0B)
+                                            AppColors.primaryDark,
+                                            AppColors.primaryLight,
                                           ],
                                   ),
                                   boxShadow: [

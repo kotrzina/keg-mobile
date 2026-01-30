@@ -9,6 +9,7 @@ import '../widgets/warehouse_card.dart';
 import '../widgets/bank_card.dart';
 import '../widgets/bt_devices_card.dart';
 import '../widgets/ble_scan_dialog.dart';
+import '../widgets/dialogs/auth_dialog.dart';
 import 'chat_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class HomeScreen extends ConsumerWidget {
 
     showDialog(
       context: context,
-      builder: (context) => _AuthDialog(controller: controller),
+      builder: (context) => AuthDialog(controller: controller),
     );
   }
 
@@ -157,91 +158,6 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _AuthDialog extends ConsumerStatefulWidget {
-  final TextEditingController controller;
-
-  const _AuthDialog({required this.controller});
-
-  @override
-  ConsumerState<_AuthDialog> createState() => _AuthDialogState();
-}
-
-class _AuthDialogState extends ConsumerState<_AuthDialog> {
-  bool _isValidating = false;
-  String? _errorMessage;
-
-  Future<void> _validateAndSave() async {
-    final token = widget.controller.text.trim();
-    if (token.isEmpty) {
-      ref.read(authProvider.notifier).clearToken();
-      if (mounted) {
-        Navigator.pop(context);
-        ref.read(dashboardProvider.notifier).refresh();
-      }
-      return;
-    }
-
-    setState(() {
-      _isValidating = true;
-      _errorMessage = null;
-    });
-
-    final isValid = await ref.read(authProvider.notifier).setAndValidateToken(token);
-
-    if (!mounted) return;
-
-    if (isValid) {
-      Navigator.pop(context);
-      ref.read(dashboardProvider.notifier).refresh();
-    } else {
-      setState(() {
-        _isValidating = false;
-        _errorMessage = 'Invalid password';
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.authorizationToken),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: widget.controller,
-            decoration: InputDecoration(
-              hintText: l10n.enterAuthToken,
-              border: const OutlineInputBorder(),
-              errorText: _errorMessage != null ? l10n.invalidPassword : null,
-            ),
-            obscureText: true,
-            enabled: !_isValidating,
-            autofocus: true,
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: _isValidating ? null : () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: _isValidating ? null : _validateAndSave,
-          child: _isValidating
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.save),
-        ),
-      ],
     );
   }
 }

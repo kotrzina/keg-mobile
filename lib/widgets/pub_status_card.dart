@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/dashboard_model.dart';
 
@@ -12,10 +13,10 @@ class PubStatusCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final isOpen = status.isOpen;
 
-    // Use theme colors for open/closed states
+    // Use semantic colors for open/closed states
     final color = isOpen
-        ? const Color(0xFF10B981)  // Green for open
-        : const Color(0xFFEF4444); // Red for closed
+        ? AppColors.successLight  // Green for open
+        : AppColors.errorLight;   // Red for closed
 
     return Card(
       clipBehavior: Clip.antiAlias,

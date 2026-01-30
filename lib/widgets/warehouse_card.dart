@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/dashboard_model.dart';
 import '../providers/auth_provider.dart';
@@ -121,7 +122,7 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
     final isAuthenticated = authState.isValidated;
-    const accentColor = Color(0xFFF59E0B);
+    const accentColor = AppColors.primaryLight;
 
     return Card(
       child: Padding(
@@ -201,7 +202,7 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
                               ),
                               const Spacer(),
                               if (hasPending)
-                                SizedBox(
+                                const SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(
@@ -244,7 +245,7 @@ class _WarehouseCardState extends ConsumerState<WarehouseCard> {
     required IconData icon,
     required VoidCallback? onPressed,
   }) {
-    const accentColor = Color(0xFFF59E0B);
+    const accentColor = AppColors.primaryLight;
     final isDisabled = onPressed == null;
 
     return GestureDetector(

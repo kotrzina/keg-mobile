@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/chat_provider.dart';
 import '../providers/auth_provider.dart';
@@ -56,7 +57,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: AppColors.errorLight,
           ),
         );
       }
@@ -164,7 +165,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Widget _buildMessageBubble(ChatMessage message) {
     final isUser = message.isFromUser;
-    const userColor = Color(0xFFF59E0B);
+    const userColor = AppColors.primaryLight;
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -257,7 +258,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildInputBar(bool isLoading, AppLocalizations l10n) {
-    const accentColor = Color(0xFFF59E0B);
+    const accentColor = AppColors.primaryLight;
 
     return Container(
       padding: EdgeInsets.only(

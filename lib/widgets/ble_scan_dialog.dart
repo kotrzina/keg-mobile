@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ble_model.dart';
 import '../providers/ble_provider.dart';
@@ -50,13 +51,13 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+              color: AppColors.infoLight.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.bluetooth,
               size: 24,
-              color: Color(0xFF0EA5E9),
+              color: AppColors.infoLight,
             ),
           ),
           const SizedBox(width: 12),
@@ -100,8 +101,6 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
   }
 
   Widget _buildDeviceFoundState(AppLocalizations l10n) {
-    const greenColor = Color(0xFF10B981);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -110,11 +109,11 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: greenColor.withValues(alpha: 0.12),
+              color: AppColors.successLight.withValues(alpha: 0.12),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: greenColor.withValues(alpha: 0.2),
+                  color: AppColors.successLight.withValues(alpha: 0.2),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -148,7 +147,7 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
           height: 64,
           child: CircularProgressIndicator(
             strokeWidth: 3,
-            color: Color(0xFF0EA5E9),
+            color: AppColors.infoLight,
           ),
         ),
         const SizedBox(height: 20),
@@ -165,15 +164,13 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
   }
 
   Widget _buildPairingState(AppLocalizations l10n) {
-    const amberColor = Color(0xFFF59E0B);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: amberColor.withValues(alpha: 0.12),
+            color: AppColors.primaryLight.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
           child: const Text(
@@ -208,7 +205,6 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
     final infoText = BleService.isApplePlatform
         ? l10n.deviceAlreadyPairedInfoApple
         : l10n.deviceAlreadyPairedInfo;
-    const blueColor = Color(0xFF0EA5E9);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -216,7 +212,7 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: blueColor.withValues(alpha: 0.12),
+            color: AppColors.infoLight.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
           child: const Text(
@@ -225,13 +221,22 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
           ),
         ),
         const SizedBox(height: 20),
+        const Text(
+          '',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.infoLight,
+          ),
+        ),
         Text(
           l10n.deviceAlreadyPaired,
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: blueColor,
+            color: AppColors.infoLight,
           ),
         ),
         const SizedBox(height: 8),
@@ -248,15 +253,13 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
   }
 
   Widget _buildErrorState(String message) {
-    const redColor = Color(0xFFEF4444);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: redColor.withValues(alpha: 0.12),
+            color: AppColors.errorLight.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
           child: const Text(
@@ -270,7 +273,7 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 14,
-            color: redColor,
+            color: AppColors.errorLight,
           ),
         ),
       ],
@@ -331,7 +334,7 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
         return [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF59E0B),
+              backgroundColor: AppColors.primaryLight,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -361,7 +364,7 @@ class _BleScanDialogState extends ConsumerState<BleScanDialog> {
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF59E0B),
+              backgroundColor: AppColors.primaryLight,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
