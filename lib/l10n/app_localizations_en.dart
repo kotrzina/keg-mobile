@@ -327,4 +327,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presenceNicknameHint => 'Enter your nickname';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get calendarEvents => 'Upcoming Events';
+
+  @override
+  String get noUpcomingEvents => 'No upcoming events';
+
+  @override
+  String get failedToLoadCalendar => 'Failed to load calendar';
 }

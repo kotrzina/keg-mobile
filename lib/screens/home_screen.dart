@@ -9,7 +9,9 @@ import '../widgets/beer_level_card.dart';
 import '../widgets/warehouse_card.dart';
 import '../widgets/bank_card.dart';
 import '../widgets/bt_devices_card.dart';
+import '../widgets/calendar_card.dart';
 import '../widgets/dialogs/auth_dialog.dart';
+import 'calendar_screen.dart';
 import 'chat_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -37,12 +39,24 @@ class HomeScreen extends ConsumerWidget {
             builder: (context, ref, _) {
               final authState = ref.watch(authProvider);
               if (!authState.isValidated) return const SizedBox.shrink();
-              return IconButton(
-                icon: const Icon(Icons.chat_rounded),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChatScreen()),
-                ),
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.calendar_month_rounded),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.chat_rounded),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ChatScreen()),
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -75,6 +89,8 @@ class HomeScreen extends ConsumerWidget {
                   if (!authState.isValidated) return const SizedBox.shrink();
                   return Column(
                     children: [
+                      const SizedBox(height: 12),
+                      const CalendarCard(),
                       const SizedBox(height: 12),
                       BeerLevelCard(scale: data.scale),
                       const SizedBox(height: 12),

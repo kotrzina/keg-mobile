@@ -96,5 +96,9 @@
   "presenceNickname": "Your nickname",
   "presenceTapToSetNickname": "Tap to set your nickname",
   "presenceSetNickname": "Set Nickname",
-  "presenceNicknameHint": "Enter your nickname"
+  "presenceNicknameHint": "Enter your nickname",
+  "calendar": "Calendar",
+  "calendarEvents": "Upcoming Events",
+  "noUpcomingEvents": "No upcoming events",
+  "failedToLoadCalendar": "Failed to load calendar"
 }

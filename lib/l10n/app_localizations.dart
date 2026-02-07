@@ -679,6 +679,30 @@ abstract class AppLocalizations {
   /// In cs, this message translates to:
   /// **'Zadejte přezdívku'**
   String get presenceNicknameHint;
+
+  /// Calendar screen title
+  ///
+  /// In cs, this message translates to:
+  /// **'Kalendář'**
+  String get calendar;
+
+  /// Calendar card title
+  ///
+  /// In cs, this message translates to:
+  /// **'Nadcházející akce'**
+  String get calendarEvents;
+
+  /// Empty state for calendar
+  ///
+  /// In cs, this message translates to:
+  /// **'Žádné nadcházející akce'**
+  String get noUpcomingEvents;
+
+  /// Error message for calendar loading
+  ///
+  /// In cs, this message translates to:
+  /// **'Nepodařilo se načíst kalendář'**
+  String get failedToLoadCalendar;
 }
 
 class _AppLocalizationsDelegate

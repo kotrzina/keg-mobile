@@ -430,5 +430,21 @@
   "presenceNicknameHint": "Zadejte přezdívku",
   "@presenceNicknameHint": {
     "description": "Hint for nickname input"
+  },
+  "calendar": "Kalendář",
+  "@calendar": {
+    "description": "Calendar screen title"
+  },
+  "calendarEvents": "Nadcházející akce",
+  "@calendarEvents": {
+    "description": "Calendar card title"
+  },
+  "noUpcomingEvents": "Žádné nadcházející akce",
+  "@noUpcomingEvents": {
+    "description": "Empty state for calendar"
+  },
+  "failedToLoadCalendar": "Nepodařilo se načíst kalendář",
+  "@failedToLoadCalendar": {
+    "description": "Error message for calendar loading"
   }
 }

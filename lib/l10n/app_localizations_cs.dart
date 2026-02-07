@@ -330,4 +330,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get presenceNicknameHint => 'Zadejte přezdívku';
+
+  @override
+  String get calendar => 'Kalendář';
+
+  @override
+  String get calendarEvents => 'Nadcházející akce';
+
+  @override
+  String get noUpcomingEvents => 'Žádné nadcházející akce';
+
+  @override
+  String get failedToLoadCalendar => 'Nepodařilo se načíst kalendář';
 }
