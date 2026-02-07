@@ -64,11 +64,11 @@ class PresenceScanNotifier extends StateNotifier<PresenceScanState>
     if (!mounted) return;
     state = state.copyWith(nickname: nickname);
 
-    // Check if service is already running
-    final isRunning = await PresenceScanForegroundService.isRunningService();
-    if (isRunning) {
+    // Check if native advertising is already running
+    final isAdvertising = await PersistentPresenceService.isNativeAdvertising();
+    if (isAdvertising) {
+      _isAdvertising = true;
       state = state.copyWith(status: PresenceScanStatus.scanning);
-      await _startAdvertising();
     }
 
     // Listen to auth state changes - auto-start/stop based on auth
@@ -115,12 +115,10 @@ class PresenceScanNotifier extends StateNotifier<PresenceScanState>
     final bluetoothScan = await Permission.bluetoothScan.request();
     final bluetoothConnect = await Permission.bluetoothConnect.request();
     final bluetoothAdvertise = await Permission.bluetoothAdvertise.request();
-    final notification = await Permission.notification.request();
 
     return bluetoothScan.isGranted &&
         bluetoothConnect.isGranted &&
-        bluetoothAdvertise.isGranted &&
-        notification.isGranted;
+        bluetoothAdvertise.isGranted;
   }
 
   Future<void> startScanning() async {
@@ -153,17 +151,6 @@ class PresenceScanNotifier extends StateNotifier<PresenceScanState>
         return;
       }
 
-      // Start foreground service to keep app alive
-      final serviceStarted =
-          await PresenceScanForegroundService.startForegroundService();
-      if (!serviceStarted) {
-        state = state.copyWith(
-          status: PresenceScanStatus.idle,
-          errorMessage: 'Failed to start foreground service',
-        );
-        return;
-      }
-
       // Save enabled flag for native code and start WorkManager
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_presenceScanEnabledKey, true);
@@ -190,7 +177,6 @@ class PresenceScanNotifier extends StateNotifier<PresenceScanState>
       await _stopAdvertising();
       _presenceTimeoutTimer?.cancel();
       _advertisingCheckTimer?.cancel();
-      await PresenceScanForegroundService.stopForegroundService();
 
       // Clear enabled flag and stop WorkManager
       final prefs = await SharedPreferences.getInstance();
