@@ -1,4 +1,4 @@
-.PHONY: simulator run-ios run-android release-ios release-android apk clear
+.PHONY: simulator run-ios run-android release-ios release-android apk clear build-web
 
 # Environment variables:
 #   API_BASE_URL      - Required. Backend API URL
@@ -65,6 +65,13 @@ release-android:
 		exit 1; \
 	fi
 	flutter run --release -d "$(ANDROID_DEVICE_ID)" $(DART_DEFINES)
+
+build-web:
+	@if [ -z "$(API_BASE_URL)" ]; then \
+		echo "Error: API_BASE_URL environment variable is not set"; \
+		exit 1; \
+	fi
+	flutter build web --release $(DART_DEFINES)
 
 clear:
 	flutter clean

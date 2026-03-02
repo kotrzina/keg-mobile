@@ -1,4 +1,3 @@
-import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -10,7 +9,7 @@ class PersistentPresenceService {
   /// Start persistent background scanning using WorkManager.
   /// This runs every 15 minutes when the app is killed.
   static Future<bool> startPersistentScanning() async {
-    if (!Platform.isAndroid) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     try {
       final result = await _channel.invokeMethod<bool>('startPersistentScanning');
@@ -24,7 +23,7 @@ class PersistentPresenceService {
 
   /// Stop persistent background scanning.
   static Future<bool> stopPersistentScanning() async {
-    if (!Platform.isAndroid) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     try {
       final result = await _channel.invokeMethod<bool>('stopPersistentScanning');
@@ -38,7 +37,7 @@ class PersistentPresenceService {
   /// Check if the app is ignoring battery optimizations.
   /// Returns true if exempted, false otherwise.
   static Future<bool> isIgnoringBatteryOptimizations() async {
-    if (!Platform.isAndroid) return true;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
 
     try {
       final result = await _channel.invokeMethod<bool>('isIgnoringBatteryOptimizations');
@@ -52,7 +51,7 @@ class PersistentPresenceService {
   /// Request battery optimization exemption.
   /// Opens the system settings dialog for the user to allow.
   static Future<void> requestBatteryOptimizationExemption() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
 
     try {
       await _channel.invokeMethod<bool>('requestBatteryOptimizationExemption');
@@ -64,7 +63,7 @@ class PersistentPresenceService {
   /// Start native BLE advertising (bypasses flutter_ble_peripheral).
   /// Uses Android's BluetoothLeAdvertiser directly for reliability.
   static Future<bool> startNativeAdvertising() async {
-    if (!Platform.isAndroid) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     try {
       final result = await _channel.invokeMethod<bool>('startNativeAdvertising');
@@ -78,7 +77,7 @@ class PersistentPresenceService {
 
   /// Stop native BLE advertising.
   static Future<bool> stopNativeAdvertising() async {
-    if (!Platform.isAndroid) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     try {
       final result = await _channel.invokeMethod<bool>('stopNativeAdvertising');
@@ -91,7 +90,7 @@ class PersistentPresenceService {
 
   /// Check if native advertising is currently active.
   static Future<bool> isNativeAdvertising() async {
-    if (!Platform.isAndroid) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     try {
       final result = await _channel.invokeMethod<bool>('isNativeAdvertising');

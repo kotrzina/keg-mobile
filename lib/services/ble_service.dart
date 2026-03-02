@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 class BleService {
@@ -158,8 +158,12 @@ class BleService {
   }
 
   /// Platform check helpers
-  static bool get isAndroid => Platform.isAndroid;
-  static bool get isApplePlatform => Platform.isIOS || Platform.isMacOS;
+  static bool get isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  static bool get isApplePlatform =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
 
   /// Finds a bonded PanBotka device (Android only).
   /// Returns the device if found, null otherwise.

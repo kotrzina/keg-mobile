@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
@@ -42,13 +43,14 @@ class HomeScreen extends ConsumerWidget {
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.calendar_month_rounded),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                  if (!kIsWeb)
+                    IconButton(
+                      icon: const Icon(Icons.calendar_month_rounded),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                      ),
                     ),
-                  ),
                   IconButton(
                     icon: const Icon(Icons.chat_rounded),
                     onPressed: () => Navigator.push(
@@ -90,8 +92,10 @@ class HomeScreen extends ConsumerWidget {
                   return Column(
                     children: [
                       const SizedBox(height: 12),
-                      const CalendarCard(),
-                      const SizedBox(height: 12),
+                      if (!kIsWeb) ...[
+                        const CalendarCard(),
+                        const SizedBox(height: 12),
+                      ],
                       BeerLevelCard(scale: data.scale),
                       const SizedBox(height: 12),
                       BtDevicesCard(
