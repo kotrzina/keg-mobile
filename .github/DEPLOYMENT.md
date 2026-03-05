@@ -18,8 +18,9 @@ This document describes CI/CD setup for building Android APKs and publishing Doc
 1. **Test** - Runs `flutter analyze` and `flutter test`
 2. **Build Android APK** - Builds release APK and uploads as workflow artifact
 3. **Build & Push Docker** - Builds Docker image and pushes to GitHub Container Registry (GHCR)
+4. **Create GitHub Release** - Attaches APK to a GitHub Release (only on `v*` tag push)
 
-Steps 2 and 3 run in parallel after tests pass.
+Steps 2 and 3 run in parallel after tests pass. Step 4 runs after step 2, only on tag pushes.
 
 ## Docker Image
 

@@ -417,6 +417,12 @@ Automated via GitHub Actions (`.github/workflows/deploy.yml`).
 1. Test job runs `flutter analyze` and `flutter test`
 2. Build Android APK (uploaded as workflow artifact)
 3. Build & Push Docker image to GitHub Container Registry (GHCR)
+4. Create GitHub Release with APK attached (only on `v*` tag push)
+
+**Releasing a new version**:
+1. Update `version` in `pubspec.yaml` (line 19) — format: `X.Y.Z+build`
+2. Commit, then tag: `git tag v1.0.1 && git push origin v1.0.1`
+3. CI builds the APK and creates a GitHub Release with it attached
 
 **Required Secrets**: `API_BASE_URL` (for Android build). See `.github/DEPLOYMENT.md` for details.
 
