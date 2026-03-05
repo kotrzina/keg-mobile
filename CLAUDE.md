@@ -365,6 +365,7 @@ The app icon is a robot holding a beer. Source image: `img.png` (1024x1024) in p
 - iOS: `ios/Runner/Assets.xcassets/AppIcon.appiconset/` (20px to 1024px)
 - macOS: `macos/Runner/Assets.xcassets/AppIcon.appiconset/` (16px to 1024px)
 - Android: `android/app/src/main/res/mipmap-*/ic_launcher.png` (48px to 192px)
+- Web/PWA: `web/icons/` (192px, 512px, maskable variants), `web/favicon.png` (16px)
 
 **To regenerate icons** (after updating `img.png`):
 ```bash
