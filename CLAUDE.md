@@ -409,15 +409,15 @@ flutter clean
 Automated via GitHub Actions (`.github/workflows/deploy.yml`).
 
 **Triggers**:
+- Push to `main` branch
 - Push tag starting with `v` (e.g., `v1.0.0`)
-- Manual workflow dispatch with platform selection (`all`, `android`, `macos`)
+- Manual workflow dispatch
 
 **Pipeline**:
 1. Test job runs `flutter analyze` and `flutter test`
-2. Android: builds app bundle, deploys to Google Play internal track
-3. macOS: builds, signs, notarizes, uploads to App Store Connect
+2. Build & Push Docker image to GitHub Container Registry (GHCR)
 
-**Required GitHub Secrets**: See `README.md` for full list.
+**Authentication**: Uses built-in `GITHUB_TOKEN` for GHCR. See `.github/DEPLOYMENT.md` for details.
 
 ## Backend API Documentation
 

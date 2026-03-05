@@ -19,6 +19,7 @@ A Flutter app for monitoring pub keg scale data.
 
 - macOS
 - Android
+- Web (Docker)
 
 ## Configuration
 

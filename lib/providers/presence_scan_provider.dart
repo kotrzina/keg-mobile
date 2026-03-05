@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -49,7 +48,7 @@ class PresenceScanNotifier extends StateNotifier<PresenceScanState>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState appState) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
     // Foreground service handles background - nothing specific needed here
   }
 
