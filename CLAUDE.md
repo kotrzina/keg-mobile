@@ -415,9 +415,10 @@ Automated via GitHub Actions (`.github/workflows/deploy.yml`).
 
 **Pipeline**:
 1. Test job runs `flutter analyze` and `flutter test`
-2. Build & Push Docker image to GitHub Container Registry (GHCR)
+2. Build Android APK (uploaded as workflow artifact)
+3. Build & Push Docker image to GitHub Container Registry (GHCR)
 
-**Authentication**: Uses built-in `GITHUB_TOKEN` for GHCR. See `.github/DEPLOYMENT.md` for details.
+**Required Secrets**: `API_BASE_URL` (for Android build). See `.github/DEPLOYMENT.md` for details.
 
 ## Backend API Documentation
 

@@ -1,6 +1,6 @@
 # Deployment Configuration
 
-This document describes CI/CD setup for building and publishing Docker images via GitHub Actions.
+This document describes CI/CD setup for building Android APKs and publishing Docker images via GitHub Actions.
 
 ## Workflow Triggers
 
@@ -16,7 +16,10 @@ This document describes CI/CD setup for building and publishing Docker images vi
 ## Pipeline
 
 1. **Test** - Runs `flutter analyze` and `flutter test`
-2. **Build & Push Docker** - Builds Docker image and pushes to GitHub Container Registry (GHCR)
+2. **Build Android APK** - Builds release APK and uploads as workflow artifact
+3. **Build & Push Docker** - Builds Docker image and pushes to GitHub Container Registry (GHCR)
+
+Steps 2 and 3 run in parallel after tests pass.
 
 ## Docker Image
 
@@ -32,9 +35,12 @@ ghcr.io/<owner>/<repo>/pub-dashboard
 | `v*` tag | `<version>`, `<major>.<minor>`, `sha-<commit>` |
 | `main` push | `sha-<commit>` |
 
-## Authentication
+## Required Secrets
 
-No additional secrets are required. The workflow uses the built-in `GITHUB_TOKEN` for GHCR authentication.
+| Secret | Used by | Description |
+|--------|---------|-------------|
+| `API_BASE_URL` | Android APK | Backend API base URL |
+| `GITHUB_TOKEN` | Docker | Built-in, no setup needed |
 
 ## Running the Docker Image
 
